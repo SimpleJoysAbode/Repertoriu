@@ -273,7 +273,7 @@ function settings(){
  const appearance=surface(pad(node('h2','','Aspect'),label('Temă',theme),label('Dimensiune versuri',f),n,check('Afișează acordurile',prefs.chords,v=>{prefs.chords=v;setPrefs()})));
  const cloud=surface(pad(node('h2','','Date și acces'),muted(C.configured?'Cont: '+(user?.email||'Autentificat'):'Datele sunt salvate pe acest dispozitiv, în IndexedDB. Nu sunt partajate automat.'),muted(C.configured?'Revizie cloud '+state.revision+' · '+(dirty()?'Modificări locale în așteptare':'Fără modificări locale'):'Mod de evaluare local; fără cont sau sincronizare.'),C.configured?bar(btn('Sincronizează acum',()=>sync(true),'primary'),btn('Deconectare',logout,'danger')):null));
  const b=surface(pad(node('h2','','Backup și recuperare'),muted('Browserul poate elimina stocarea locală. Păstrează periodic un backup într-un loc privat.'),btn('Exportă cântări, programe și istoric',()=>backup(false)),btn('Exportă backup inclusiv audio',()=>backup(true)),!C.configured?btn('Restaurează backup',restoreBackup,'danger'):null));
- const about=surface(pad(node('h2','','Instalare și utilizare'),muted('iPhone / iPad: Safari → Partajare → Adaugă pe ecranul principal. Android / desktop: folosește opțiunea de instalare a browserului, dacă este disponibilă.'),muted('Versiunea 0.3 · Catalog OpenSong · Interfață în română · Audio manual · Modul slujbă fără redare.')));
+ const about=surface(pad(node('h2','','Instalare și utilizare'),muted('iPhone / iPad: Safari → Partajare → Adaugă pe ecranul principal. Android / desktop: folosește opțiunea de instalare a browserului, dacă este disponibilă.'),muted('Versiunea 0.4 · Catalog GitHub · Interfață în română · Audio manual · Modul slujbă fără redare.')));
  main.replaceChildren(stack(node('h1','','Setări'),appearance,cloud,b,about))
 }
 
@@ -328,7 +328,17 @@ const catalogUI = (function catalogUI(){
    }catch(e){say('Import incomplet: '+e.message+' Cântările deja salvate se păstrează.',true)}
    finally{busy=false;status();index=null;catalogPage=0;await loadCatalog()}
   },'primary small');
-  const importBox=surface(pad(node('h2','','Colecția Resurse Creștine'),muted('Descarcă prima arhivă pentru proiecție, nu arhiva de subtitrări. Apoi selecteaz-o aici din Fișiere. Importul se face pe acest dispozitiv, fără a încărca versurile în GitHub.'),sourceLink(),label('Arhivă ZIP sau fișiere OpenSong',archive),bar(start,cancel),progress,message));
+  const shared=globalThis.RSharedCatalog.status();
+  const centralMessage=shared.state==='ready'?(shared.count.toLocaleString('ro-RO')+' cântări din catalogul GitHub'+(shared.offline?' · index salvat offline':'')):shared.state==='unavailable'?'Catalogul GitHub nu poate fi încărcat momentan.':shared.state==='unknown'?'Se verifică versiunea din GitHub…':'Arhiva centrală nu a fost încă publicată în GitHub.';
+  const offlineProgress=node('p','muted');offlineProgress.setAttribute('role','status');
+  const offlineBtn=btn('Salvează tot catalogul offline',async()=>{
+   if(busy)return;busy=true;status();offlineBtn.disabled=true;
+   try{const p=await globalThis.RSharedCatalog.prefetch(s=>{offlineProgress.textContent=s.done+' / '+s.total+' segmente · '+s.saved+' salvate'});toast(p.saved===p.total?'Catalogul a fost salvat offline.':'Unele segmente nu au putut fi salvate. Verifică spațiul disponibil.')}
+   catch(e){say('Descărcare incompletă: '+e.message,true)}finally{busy=false;status();offlineBtn.disabled=false}
+  },'small');
+  const refreshCentral=btn('Actualizează catalogul',async()=>{if(busy)return;index=null;await loadCatalog()},'small');
+  const localImport=node('details','stack compact',node('summary','','Import local opțional'),muted('Pentru arhive personale. Catalogul comun din GitHub se încarcă automat, fără import manual.'),sourceLink(),label('Arhivă ZIP sau fișiere OpenSong',archive),bar(start,cancel),progress,message);
+  const importBox=surface(pad(node('h2','','Catalog comun · GitHub'),muted(centralMessage),bar(refreshCentral,shared.state==='ready'?offlineBtn:null),offlineProgress,localImport));
   const resultRows=surface(),counter=muted(''),query=input('search',catalogQuery,'','Caută titlu, autor sau număr'),cats=[...new Set((index||[]).flatMap(r=>r.categories))].sort((a,b)=>a.localeCompare(b,'ro'));
   query.setAttribute('aria-label','Caută catalogul');const category=select([['','Toate categoriile'],...cats],catalogCategory);category.setAttribute('aria-label','Categorie catalog');
   const selection=muted(''),pages=muted(''),prev=btn('Anterior',()=>{catalogPage--;draw()},'small'),next=btn('Următor',()=>{catalogPage++;draw()},'small');
@@ -342,7 +352,7 @@ const catalogUI = (function catalogUI(){
     const existing=already(r),choose=input('checkbox');choose.checked=catalogSelected.has(r.id);choose.disabled=!!existing;choose.setAttribute('aria-label','Selectează '+r.title);choose.onchange=()=>{if(choose.checked){if(catalogSelected.size>=200){choose.checked=false;toast('Maximum 200 de cântări selectate.');return}catalogSelected.add(r.id)}else catalogSelected.delete(r.id);selectedStatus()};
     const b=btn('',()=>previewCatalog(r.id),'catalog-song');b.replaceChildren(node('span','grow',node('span','row-title',r.title),node('span','row-sub',[r.author,r.key,r.categories.slice(0,3).join(' · ')].filter(Boolean).join(' · ')||'Resurse Creștine')),existing?node('span','key','Adăugată'):icon('next'));resultRows.append(node('div','catalog-row',choose,b));
    }
-   if(!current.length)resultRows.append(empty(index?.length?'Nicio cântare pentru filtrele alese.':index?'Catalogul este gol. Importă arhiva oficială pentru a începe.':'Se încarcă…'));
+   if(!current.length)resultRows.append(empty(index?.length?'Nicio cântare pentru filtrele alese.':index?'Catalogul central nu conține încă nicio cântare.':'Se încarcă…'));
    selectPage.disabled=!current.length||busy;selectedStatus()
   }
   query.oninput=()=>{catalogQuery=query.value;catalogPage=0;draw()};category.onchange=()=>{catalogCategory=category.value;catalogPage=0;draw()};
