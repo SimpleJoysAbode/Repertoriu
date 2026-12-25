@@ -29,10 +29,12 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   }
   return p.songs
  }
- function buildPackedIndex(songs){
-  const normalize=s=>globalThis.RText?globalThis.RText.searchText(s):String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-  return songs.map((r,i)=>({id:r.id,title:r.title,author:r.author,key:r.key,number:r.number,categories:r.categories,sourceId:r.sourceId,catalogNumber:i+1,searchText:normalize([r.title,r.author,r.lyrics,r.number,r.sourceId,i+1].join(' '))}))
+ function buildPackedRow(r,i){
+  const T=globalThis.RText,normalize=s=>(T?T.searchText(s):String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()).replace(/\biisus\b/g,'isus').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const ro=T&&T.romanian(r.title+'\n'+r.lyrics.slice(0,1800)),title=T?T.cleanTitle(r,ro):r.title,author=T?T.base(r.author,ro):r.author;
+  return {id:r.id,title,author,key:r.key,number:r.number,categories:r.categories,sourceId:r.sourceId,catalogNumber:i+1,searchReady:true,searchText:normalize(r.lyrics.replace(/\{[^}]*\}/g,'').replace(/^\[[^\]\n]*\]$/gm,''))}
  }
+ function buildPackedIndex(songs){return songs.map(buildPackedRow)}
  function validateIndex(a,m){
   if(!Array.isArray(a)||a.length!==m.count)err('Index catalog incomplet.');
   let ids=new Set(),counts=m.shards.map(()=>0);
@@ -133,5 +135,5 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   const m=manifest;let done=0,saved=0;for(let i=0;i<m.shards.length;i++){if(cancelled())break;if(manifest!==m)err('Catalogul a fost actualizat. Reîncearcă.');const p=await part(i);done++;if(p.cached)saved++;onProgress({done,saved,total:m.shards.length})}
   return {done,saved,total:m.shards.length};
  }
- return {load,get,prefetch,status:()=>({...status}),validateManifest,validateIndex,validateChunk,validatePackDescriptor,validatePack,buildPackedIndex};
+ return {load,get,prefetch,status:()=>({...status}),validateManifest,validateIndex,validateChunk,validatePackDescriptor,validatePack,buildPackedIndex,buildPackedRow};
 })();

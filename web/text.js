@@ -29,20 +29,23 @@ globalThis.RText = (function textFactory(){
  }
  function heading(s){const t=s.trim();let m=t.match(/^\[Strofa\s*[-–]\s*([VCBPTS])(\d*)\.?\]$/i);if(!m)return t;return '['+({V:'Strofa',C:'Refren',B:'Punte',P:'Pre-refren',T:'Final',S:'Secțiune'}[m[1].toUpperCase()])+(m[2]?' '+m[2]:'')+']'}
  function lyrics(s,ro){
-  const v=restore(base(s,ro),ro);let out=[],active=false;
-  for(let l of v.split('\n')){l=l.trimEnd();if(/^\s*\[[^\]]+\]\s*$/.test(l)){out.push(heading(l));active=false;continue}
+  const v=restore(base(s,ro),ro).replace(/\[\s*:\s*([^\]\n]+?)\s*:\s*\]/g,'/: $1 :/').replace(/^[ \t]*[-–][ \t]*atunci\b/gim,'atunci');let out=[],active=false;
+  for(let l of v.split('\n')){l=l.trimEnd();if(/^\s*\[[^\]]+\]\s*$/.test(l)){const h=heading(l),bad=h.match(/^\[Strofa\s*[-–]\s*(.+)\]$/i);if(bad){out.push(restore(bad[1],ro).replace(/\bviată\b/gi,w=>caseLike(w,'viață')));active=true;continue}out.push(h);active=false;continue}
    const r=l.match(/^\s*(?:R\s*[:.]|Refren\s*:)\s*(.*)$/i);if(r){if(!active&&/^\[Strofa[^\]]*\]$/.test(out.at(-1)||''))out.pop();if(out.length&&out.at(-1)!=='')out.push('');out.push('[Refren]');if(r[1])out.push(r[1]);active=!!r[1];continue}
    out.push(l);if(l.trim())active=true
   }
   return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()
  }
+ const prefixIds=new Set('157106 151840 156915 151841 156989 151842 156985 151845 156910 152064 156911 152066 156912 152067 156913 152068 152069 152077 152071 152078'.split(' '));
+ function stripNumber(s,sourceId=''){let t=String(s??'').trim();if(prefixIds.has(String(sourceId)))t=t.replace(/^\d{1,4}(?:[.)\-:]|\s)+\s*/,'');else t=t.replace(/^0\d{1,3}(?:[.)\-:]|\s)+\s*/,'').replace(/^\d{1,4}[.)\-:]\s+(?=\p{L})/u,'');return t.trim()||String(s??'').trim()}
+ function cleanTitle(r,ro=romanian(r.title+'\n'+String(r.lyrics||'').slice(0,1800))){return stripNumber(restore(base(r.title,ro),ro).replace(/\s+/g,' '),r.sourceId)}
  function cleanRecord(r){const ro=romanian(r.title+'\n'+r.lyrics);const optional=x=>/^(?:null|undefined|none|n\/a|-)$/i.test(String(x??'').trim())?'':String(x??'').trim();
-  let title=restore(base(r.title,ro),ro).replace(/\s+/g,' ').trim();
+  let title=cleanTitle(r,ro);
   if(/^\[unnamed\]$/i.test(title)){const first=base(r.lyrics,ro).split('\n').find(l=>l.trim()&&!/^\[/.test(l.trim()));if(first)title=restore(first.replace(/^\s*\/:\s*/,'').replace(/:\//g,''),ro).trim().slice(0,400)||title}
   return {...r,title,author:base(optional(r.author),ro).replace(/\s+/g,' ').trim(),key:optional(r.key),number:optional(r.number),categories:(r.categories||[]).map(optional).filter(Boolean),lyrics:lyrics(r.lyrics,ro)}
  }
  function repeatDisplay(lines,label=''){const text=lines.join('\n'),matches=[...text.matchAll(/\/:([\s\S]*?):\/(?:[ \t]*(?:[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|\((\d+)\)))?/gi)];if(!matches.length)return {lines,count:null};let full=matches.length===1&&text.slice(0,matches[0].index).trim()===''&&text.slice(matches[0].index+matches[0][0].length).trim()===''&&!matches[0][1].includes('/:');if(full){const m=matches[0],count=Number(m[2]||m[3]||m[4]||2);if(count>=2&&count<=100&&m[1].trim())return {lines:m[1].trim().split('\n'),count:/[×x]\s*\d+/i.test(label)?null:count}}let out=text;for(const m of matches.reverse()){if(m[1].includes('/:')||!m[1].trim())continue;const count=Number(m[2]||m[3]||m[4]||2);if(count<2||count>100)continue;out=out.slice(0,m.index)+'⟲ '+m[1].trim()+' ×'+count+out.slice(m.index+m[0].length)}return {lines:out.split('\n'),count:null}}
  function displayTitle(s){return String(s??'').trim().replace(/^\s*0\d[.\s]+/,'').replace(/^[\s"'„“”’‘`]+/,'')}
  function searchText(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim()}
- return {base,restore,romanian,lyrics,cleanRecord,repeatDisplay,displayTitle,searchText}
+ return {base,restore,romanian,lyrics,cleanRecord,cleanTitle,stripNumber,repeatDisplay,displayTitle,searchText}
 })();
