@@ -38,14 +38,22 @@ globalThis.RText = (function textFactory(){
  }
  const prefixIds=new Set('157106 151840 156915 151841 156989 151842 156985 151845 156910 152064 156911 152066 156912 152067 156913 152068 152069 152077 152071 152078'.split(' '));
  function stripNumber(s,sourceId=''){let t=String(s??'').trim();if(prefixIds.has(String(sourceId)))t=t.replace(/^\d{1,4}(?:[.)\-:]|\s)+\s*/,'');else t=t.replace(/^0\d{1,3}(?:[.)\-:]|\s)+\s*/,'').replace(/^\d{1,4}[.)\-:]\s+(?=\p{L})/u,'');return t.trim()||String(s??'').trim()}
- function cleanTitle(r,ro=romanian(r.title+'\n'+String(r.lyrics||'').slice(0,1800))){return stripNumber(restore(base(r.title,ro),ro).replace(/\s+/g,' '),r.sourceId)}
+ function isPlaceholderTitle(s){const t=String(s??'').trim();return !/[\p{L}\p{N}]/u.test(t)||/^\[?\s*(?:unnamed|untitled|null|undefined|none|n\/a)\s*\]?$/i.test(t)}
+ function recoverTitle(r){const ro=romanian(String(r.title??'')+'\n'+String(r.lyrics??''));for(const raw of lyrics(r.lyrics,ro).split('\n')){
+   if(/^\s*\[[^\]]+\]\s*$/.test(raw))continue;
+   const candidate=raw.replace(/\{[^}]*\}/g,'').replace(/^\s*(?:\/:|⟲)\s*/,'').replace(/:\//g,'').replace(/\s*[×x]\s*\d+\s*$/i,'').replace(/\s+/g,' ').replace(/[,;:]+\s*$/,'').trim();
+   if(/\p{L}/u.test(candidate)&&!isPlaceholderTitle(candidate))return candidate.slice(0,400)
+  }
+  return 'Cântare fără titlu'
+ }
+ function cleanTitle(r,ro=romanian(String(r.title??'')+'\n'+String(r.lyrics||'').slice(0,1800))){const title=stripNumber(restore(base(r.title,ro),ro).replace(/\s+/g,' '),r.sourceId);return isPlaceholderTitle(title)?recoverTitle(r):title}
+ function songTitle(s){if(!s)return '';return s.source?.catalogId?(isPlaceholderTitle(s.title)?recoverTitle(s):stripNumber(s.title,s.source.sourceId)):s.title}
  function cleanRecord(r){const ro=romanian(r.title+'\n'+r.lyrics);const optional=x=>/^(?:null|undefined|none|n\/a|-)$/i.test(String(x??'').trim())?'':String(x??'').trim();
-  let title=cleanTitle(r,ro);
-  if(/^\[unnamed\]$/i.test(title)){const first=base(r.lyrics,ro).split('\n').find(l=>l.trim()&&!/^\[/.test(l.trim()));if(first)title=restore(first.replace(/^\s*\/:\s*/,'').replace(/:\//g,''),ro).trim().slice(0,400)||title}
+  const title=cleanTitle(r,ro);
   return {...r,title,author:base(optional(r.author),ro).replace(/\s+/g,' ').trim(),key:optional(r.key),number:optional(r.number),categories:(r.categories||[]).map(optional).filter(Boolean),lyrics:lyrics(r.lyrics,ro)}
  }
  function repeatDisplay(lines,label=''){const text=lines.join('\n'),matches=[...text.matchAll(/\/:([\s\S]*?):\/(?:[ \t]*(?:[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|\((\d+)\)))?/gi)];if(!matches.length)return {lines,count:null};let full=matches.length===1&&text.slice(0,matches[0].index).trim()===''&&text.slice(matches[0].index+matches[0][0].length).trim()===''&&!matches[0][1].includes('/:');if(full){const m=matches[0],count=Number(m[2]||m[3]||m[4]||2);if(count>=2&&count<=100&&m[1].trim())return {lines:m[1].trim().split('\n'),count:/[×x]\s*\d+/i.test(label)?null:count}}let out=text;for(const m of matches.reverse()){if(m[1].includes('/:')||!m[1].trim())continue;const count=Number(m[2]||m[3]||m[4]||2);if(count<2||count>100)continue;out=out.slice(0,m.index)+'⟲ '+m[1].trim()+' ×'+count+out.slice(m.index+m[0].length)}return {lines:out.split('\n'),count:null}}
  function displayTitle(s){return String(s??'').trim().replace(/^\s*0\d[.\s]+/,'').replace(/^[\s"'„“”’‘`]+/,'')}
  function searchText(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim()}
- return {base,restore,romanian,lyrics,cleanRecord,cleanTitle,stripNumber,repeatDisplay,displayTitle,searchText}
+ return {base,restore,romanian,lyrics,cleanRecord,cleanTitle,stripNumber,isPlaceholderTitle,recoverTitle,songTitle,repeatDisplay,displayTitle,searchText}
 })();
