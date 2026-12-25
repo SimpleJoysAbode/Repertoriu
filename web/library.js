@@ -23,7 +23,7 @@ globalThis.RLibrary = (function libraryFactory(M){
   const latest=new Map();for(const h of d.performances){const x=latest.get(h.songId);if(!x||h.date>x.date||h.date===x.date&&String(h.createdAt)>String(x.createdAt))latest.set(h.songId,h)}
   const overrides=new Set(d.songs.map(sourceId).filter(Boolean)),c=catalog(index);
   const local=d.songs.map(s=>{const author=s.source?.author||'',sourceRow=c.byId.get(sourceId(s)),catalogNum=s.source?.catalogNumber||sourceRow?.catalogNumber,num=catalogNum||s.number,title=globalThis.RText?globalThis.RText.songTitle(s):titleFor(s.title,s.source?.sourceId);
-   return row({ref:s.id,localId:s.id,catalogId:sourceId(s),key:s.key,categories:s.categories,author,number:num,numberLabel:catalogNum?String(catalogNum):'P'+String(num).padStart(3,'0'),sourceNumber:s.source?.sourceId||'',favorite:s.favorite,learn:s.learn,latest:latest.get(s.id)||null,archived:s.archived},title,searchNorm(s.lyrics.replace(/\{[^}]*\}/g,'').replace(/^\[[^\]\n]*\]$/gm,''))+(sourceRow&&s.createdAt===s.updatedAt?' '+searchNorm(sourceRow.searchText||''):''))}).sort(compare);
+   return row({ref:s.id,localId:s.id,catalogId:sourceId(s),key:s.key,categories:s.categories,author,alias:sourceRow?searchNorm(sourceRow.title):'',number:num,numberLabel:catalogNum?String(catalogNum):'P'+String(num).padStart(3,'0'),sourceNumber:s.source?.sourceId||'',favorite:s.favorite,learn:s.learn,latest:latest.get(s.id)||null,archived:s.archived},title,searchNorm(s.lyrics.replace(/\{[^}]*\}/g,'').replace(/^\[[^\]\n]*\]$/gm,''))+(sourceRow?' '+searchNorm(sourceRow.searchText||''):''))}).sort(compare);
   const central=c.items.filter(r=>!overrides.has(r.catalogId)),all=[];let i=0,j=0;
   while(i<local.length||j<central.length){if(j===central.length||i<local.length&&compare(local[i],central[j])<=0)all.push(local[i++]);else all.push(central[j++])}
   memo={d,index,all,results:new Map(),facets:null};return memo
@@ -43,7 +43,7 @@ globalThis.RLibrary = (function libraryFactory(M){
   if(words.length){
    const ranked=[],unmatched=[];let titleHits=0;
    for(const r of candidates){let score=Infinity;
-    if(scope==='all'||scope==='title'){if(r.t===q)score=0;else if(scope==='all'&&(r.n===q||r.sn===q))score=1;else if(r.t.startsWith(q))score=10;else if(r.t.includes(q))score=20;else if(words.every(w=>r.t.includes(w)))score=30}
+    if(scope==='all'||scope==='title'){if(r.t===q)score=0;else if(scope==='all'&&(r.n===q||r.sn===q))score=1;else if(r.t.startsWith(q))score=10;else if(r.t.includes(q))score=20;else if(words.every(w=>r.t.includes(w)))score=30;else if(r.alias&&words.every(w=>r.alias.includes(w)))score=35}
     if(score===Infinity&&(scope==='all'||scope==='author')){if(r.a===q||r.a.startsWith(q))score=50;else if(words.every(w=>(scope==='author'?r.a:r.t+' '+r.a).includes(w)))score=55}
     if(score===Infinity&&q.length>=2&&(scope==='all'||scope==='lyrics')){if(r.hay.includes(q))score=60;else if(words.every(w=>r.hay.includes(w)||scope==='all'&&(r.t.includes(w)||r.a.includes(w))))score=70}
     if(score<=30)titleHits++;if(score>30)unmatched.push([r,score]);else ranked.push([r,score])

@@ -47,7 +47,7 @@ globalThis.RText = (function textFactory(){
   return 'Cântare fără titlu'
  }
  function cleanTitle(r,ro=romanian(String(r.title??'')+'\n'+String(r.lyrics||'').slice(0,1800))){const title=stripNumber(restore(base(r.title,ro),ro).replace(/\s+/g,' '),r.sourceId);return isPlaceholderTitle(title)?recoverTitle(r):sentenceTitle(title,ro,String(r.sourceId||''))}
- function songTitle(s){if(!s)return '';return s.source?.catalogId?(isPlaceholderTitle(s.title)?recoverTitle(s):sentenceTitle(stripNumber(s.title,s.source.sourceId),romanian(s.title+'\n'+String(s.lyrics||'').slice(0,1800)),String(s.source.sourceId||''))):s.title}
+ function songTitle(s){if(!s)return '';return s.source?.catalogId?(isPlaceholderTitle(s.title)?recoverTitle(s):s.createdAt!==s.updatedAt?s.title:sentenceTitle(stripNumber(s.title,s.source.sourceId),romanian(s.title+'\n'+String(s.lyrics||'').slice(0,1800)),String(s.source.sourceId||''))):s.title}
  function cleanRecord(r){const ro=romanian(r.title+'\n'+r.lyrics);const optional=x=>/^(?:null|undefined|none|n\/a|-)$/i.test(String(x??'').trim())?'':String(x??'').trim();
   const title=cleanTitle(r,ro);
   return {...r,title,author:base(optional(r.author),ro).replace(/\s+/g,' ').trim(),key:optional(r.key),number:optional(r.number),categories:(r.categories||[]).map(optional).filter(Boolean),lyrics:sourceLyrics(lyrics(r.lyrics,ro),r.sourceId)}
@@ -70,6 +70,7 @@ globalThis.RText = (function textFactory(){
    s=s.replace(/\bto[țţ]i copii\b/g,m=>m.slice(0,-5)+'copiii')
     .replace(/^fără leagăn/gm,'Fără leagăn')
     .replace(/^([șş]i plângea)/gm,m=>m[0].toUpperCase()+m.slice(1))
+    .replace(/^cum i-ardeau/gm,'cum I-ardeau')
     .replace(/(pe fa[țţ][ăa] macii)(?=\s*\n)/g,'$1.')
     .replace(/(a fost Isus s[ăa]rac)(?=\s*\n\s*\/:)/g,'$1,')
     .replace(/(a fost Isus copil)(?=\s*\n\s*\/:)/g,'$1,')
