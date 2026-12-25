@@ -47,3 +47,5 @@ Cântări prezintă direct colecția centrală și cântările personale, fără
 
 ## Catalog Resurse Creștine
 Catalogul comun este servit direct din GitHub Pages, cu index automat și versuri încărcate pe segmente. Arhiva originală nu este încă disponibilă pentru importul central; manifestul public este gol. Vezi [ghidul de import și condițiile de licențiere](docs/CATALOG.md). Importul local opțional rămâne disponibil.
+
+Versiunea 0.6 acceptă pachetul comprimat din ramura `catalog-data`. Aplicația îl încarcă automat, verifică hash-ul și permite căutarea în toate versurile. Pachetul trebuie încărcat în acea ramură; nu publica date private.

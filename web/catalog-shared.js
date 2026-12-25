@@ -6,15 +6,32 @@ globalThis.RSharedCatalog = (function sharedFactory(){
  const text=(x,max)=>typeof x==='string'&&x.length<=max;
  const meta=r=>r&&sha(r.id)&&text(r.title,400)&&r.title.trim()&&text(r.author,1000)&&text(r.key,100)&&text(r.number,100)&&Array.isArray(r.categories)&&r.categories.length<=40&&r.categories.every(x=>text(x,100));
  const err=s=>{throw Error(s)};
- let manifest=null,rows=[],lookup=new Map(),pending=null,chunkLoads=new Map(),status={state:'unknown',count:0,offline:false,error:''};
+ let manifest=null,rows=[],lookup=new Map(),packedRecords=null,packedSaved=false,pending=null,chunkLoads=new Map(),status={state:'unknown',count:0,offline:false,error:''};
  function validateManifest(m){
   if(!m||m.schema!==1||!Number.isInteger(m.count)||m.count<0||m.count>MAX_COUNT||!Array.isArray(m.shards)||m.shards.length>MAX_COUNT)err('Manifest catalog invalid.');
-  if(m.state==='awaiting-source'&&m.count===0&&m.index===null&&m.shards.length===0)return m;
+  if(m.state==='awaiting-source'&&m.count===0&&m.index===null&&m.shards.length===0){if(m.packed)validatePackDescriptor(m.packed);return m}
   if(m.state!=='ready'||m.count<1||typeof m.version!=='string'||!/^[a-f0-9]{16}$/.test(m.version)||!m.index||!m.shards.length)err('Catalogul nu are o versiune validă.');
   const prefix='catalog/'+m.version+'/';
   if(m.index.path!==prefix+'index.json'||!sha(m.index.sha256))err('Indexul catalogului este invalid.');
   let count=0;for(let i=0;i<m.shards.length;i++){let s=m.shards[i];if(!s||s.path!==prefix+'part-'+String(i).padStart(4,'0')+'.json'||!sha(s.sha256)||!Number.isInteger(s.count)||s.count<1||s.count>200)err('Segment catalog invalid.');count+=s.count}
   if(count!==m.count)err('Numărul segmentelor nu corespunde.');return m;
+ }
+ function validatePackDescriptor(d){
+  if(!d||d.path!=='repertoriu-cantari.json.gz'||!sha(d.sha256)||!Number.isInteger(d.count)||d.count<1||d.count>MAX_COUNT)err('Descriptor arhivă GitHub invalid.');return d
+ }
+ function validatePack(p,d){
+  validatePackDescriptor(d);
+  if(!p||p.schema!==1||!Array.isArray(p.songs)||p.songs.length!==d.count)err('Arhiva nu conține numărul așteptat de cântări.');
+  const ids=new Set();
+  for(const r of p.songs){
+   if(!meta(r)||ids.has(r.id)||!text(r.lyrics,200000)||!r.lyrics.trim()||!text(r.copyright,2000)||!text(r.presentation,1000)||!text(r.ccli,100)||!text(r.filename,500)||!text(r.sourceId,100)||!/^\d+$/.test(r.sourceId))err('Cântare invalidă în arhiva comună.');
+   ids.add(r.id)
+  }
+  return p.songs
+ }
+ function buildPackedIndex(songs){
+  const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  return songs.map((r,i)=>({id:r.id,title:r.title,author:r.author,key:r.key,number:r.number,categories:r.categories,sourceId:r.sourceId,catalogNumber:i+1,searchText:normalize([r.title,r.author,r.lyrics,r.number,r.sourceId,i+1].join(' '))}))
  }
  function validateIndex(a,m){
   if(!Array.isArray(a)||a.length!==m.count)err('Index catalog incomplet.');
@@ -46,8 +63,41 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   return {data,cached};
  }
  function set(m,index,offline){
-  manifest=m;rows=index;lookup=new Map(index.map(r=>[r.id,r]));chunkLoads.clear();
+  manifest=m;rows=index;lookup=new Map(index.map(r=>[r.id,r]));packedRecords=null;packedSaved=false;chunkLoads.clear();
   status={state:m.state,count:m.count,offline,error:''};return rows;
+ }
+ async function loadPack(desc){
+  validatePackDescriptor(desc);
+  const remote='https://raw.githubusercontent.com/SimpleJoysAbode/Repertoriu/catalog-data/'+desc.path+'?v='+desc.sha256;
+  const cache=await storage();
+  // Cache the verified compressed bytes, not a second uncompressed copy.
+  let response=cache&&await cache.match(remote);
+  async function decode(r){
+   if(!r?.ok)err('Arhiva GitHub nu este disponibilă.');
+   const max=16*1024*1024,expanded=64*1024*1024;
+   if(Number(r.headers.get('Content-Length')||0)>max)err('Arhiva GitHub este prea mare.');
+   const b=await r.arrayBuffer();
+   if(b.byteLength>max||await digest(b)!==desc.sha256)err('Integritatea arhivei nu corespunde versiunii așteptate.');
+   if(!globalThis.DecompressionStream)err('Browserul nu poate decomprima colecția. Actualizează iOS.');
+   const reader=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+   const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,parts=[];
+   try{for(;;){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>expanded)err('Colecția decomprimată este prea mare.');parts.push(decoder.decode(x.value,{stream:true}))}parts.push(decoder.decode())}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+   const songs=validatePack(JSON.parse(parts.join('')),desc);
+   return {b,songs}
+  }
+  let decoded,saved=false;
+  if(response){try{decoded=await decode(response);saved=true}catch{await cache.delete(remote).catch(()=>{})}}
+  if(!decoded){
+   response=await fetch(remote,{cache:'no-store',credentials:'omit'});
+   if(response.status===404)return false;
+   decoded=await decode(response);
+   if(cache){try{await cache.put(remote,new Response(decoded.b,{headers:{'Content-Type':'application/gzip'}}));saved=true}catch{}}
+  }
+  const index=buildPackedIndex(decoded.songs);
+  set({state:'ready',count:index.length,version:desc.sha256.slice(0,16)},index,!navigator.onLine);
+  packedRecords=new Map(decoded.songs.map((r,i)=>[r.id,{...r,catalogNumber:i+1}]));packedSaved=saved;
+  status={...status,packed:true,cached:saved};
+  return true
  }
  async function load(){
   if(pending)return pending;
@@ -55,6 +105,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
    const u=url('catalog/manifest.json'),cache=await storage();
    async function loadVersion(response,offline){
     const copy=response.clone(),m=validateManifest(await read(response,128*1024));
+    if(m.packed&&await loadPack(m.packed)){if(!offline&&cache){try{await cache.put(u,copy)}catch{}}return rows}
     const a=m.count?(await asset(m.index,MAX_INDEX,x=>validateIndex(x,m))).data:[];
     if(!offline&&cache){try{await cache.put(u,copy)}catch{}}
     return set(m,a,offline)
@@ -75,11 +126,12 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   const expected=rows.filter(r=>r.shard===i);
   const promise=asset(m.shards[i],MAX_CHUNK,a=>validateChunk(a,expected)).finally(()=>chunkLoads.delete(key));chunkLoads.set(key,promise);return promise;
  }
- async function get(id){const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);return p.data.find(x=>x.id===id)}
+ async function get(id){if(packedRecords)return packedRecords.get(id);const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);return p.data.find(x=>x.id===id)}
  async function prefetch(onProgress=()=>{},cancelled=()=>false){
   if(!manifest?.count)await load();if(!manifest?.count)err('Catalogul central nu este publicat.');
+  if(packedRecords){onProgress({done:1,saved:packedSaved?1:0,total:1});return {done:1,saved:packedSaved?1:0,total:1}}
   const m=manifest;let done=0,saved=0;for(let i=0;i<m.shards.length;i++){if(cancelled())break;if(manifest!==m)err('Catalogul a fost actualizat. Reîncearcă.');const p=await part(i);done++;if(p.cached)saved++;onProgress({done,saved,total:m.shards.length})}
   return {done,saved,total:m.shards.length};
  }
- return {load,get,prefetch,status:()=>({...status}),validateManifest,validateIndex,validateChunk};
+ return {load,get,prefetch,status:()=>({...status}),validateManifest,validateIndex,validateChunk,validatePackDescriptor,validatePack,buildPackedIndex};
 })();

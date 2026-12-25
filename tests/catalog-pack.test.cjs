@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');require('../web/catalog-shared.js');const C=globalThis.RSharedCatalog;
+const d={path:'repertoriu-cantari.json.gz',sha256:'a'.repeat(64),count:1};
+const r={id:'b'.repeat(64),title:'Cântare de test',author:'Autor Test',key:'',number:'',categories:[],lyrics:'Text demonstrativ, închinare',copyright:'',presentation:'V1',ccli:'',filename:'test - 123',sourceId:'123'};
+assert.equal(C.validatePack({schema:1,songs:[r]},d).length,1);
+assert.throws(()=>C.validatePack({schema:1,songs:[]},d));
+assert.throws(()=>C.validatePack({schema:1,songs:[{...r,sourceId:'bad'}]},d));
+assert.throws(()=>C.validatePackDescriptor({...d,path:'../bad'}));
+const rows=C.buildPackedIndex([r]);assert.equal(rows[0].catalogNumber,1);assert.match(rows[0].searchText,/inchinare/);
+console.log('PASS 6 packed catalog checks');

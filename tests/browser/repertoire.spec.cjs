@@ -141,3 +141,17 @@ test('shared collection is visible in the main library and opens as an editable 
  await page.getByRole('button',{name:'Înapoi',exact:true}).click();
  await expect(page.locator('.row-title')).toHaveCount(2);
 });
+
+test('compressed GitHub collection loads in unified list, including full lyrics search',async({page})=>{
+ const crypto=require('node:crypto'),zlib=require('node:zlib');
+ const row={id:'e'.repeat(64),title:'Cântare comprimată',author:'Autor Test',key:'',number:'',categories:[],lyrics:'[Strofa 1]\\nText unic demonstrativ'.replace(/\\n/g,'\n'),copyright:'',presentation:'V1',ccli:'',filename:'test - 123',sourceId:'123'};
+ const gz=zlib.gzipSync(JSON.stringify({schema:1,songs:[row]})),hash=crypto.createHash('sha256').update(gz).digest('hex');
+ await page.route('**/catalog/manifest.json',r=>r.fulfill({json:{schema:1,state:'awaiting-source',count:0,index:null,shards:[],packed:{path:'repertoriu-cantari.json.gz',sha256:hash,count:1}}}));
+ await page.route('https://raw.githubusercontent.com/SimpleJoysAbode/Repertoriu/catalog-data/repertoriu-cantari.json.gz?**',r=>r.fulfill({body:gz,contentType:'application/gzip',headers:{'Access-Control-Allow-Origin':'*'}}));
+ await page.goto('/');await expect(page.locator('.row-title')).toContainText(row.title);
+ await page.getByRole('searchbox',{name:'Caută cântări'}).fill('unic demonstrativ');
+ await expect(page.locator('.row-title')).toContainText(row.title);
+ await page.getByRole('button',{name:/Cântare comprimată/}).click();
+ await expect(page.getByRole('heading',{name:row.title})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Editează',exact:true})).toBeVisible();
+});
