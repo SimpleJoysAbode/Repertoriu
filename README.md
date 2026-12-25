@@ -42,5 +42,8 @@ Directorul rezultat este `dist/`. Nu publica directorul integral al repository-u
 ## Teste
 `npm run check` pentru sintaxă și regresii. Pentru testele browser, instalează local Playwright: `npm install --no-save @playwright/test`, `npx playwright install chromium webkit`, apoi `npm run test:browser`. Testele browser nu înlocuiesc verificarea fizică pe iPhone/iPad.
 
+## Biblioteca unică de cântări
+Cântări prezintă direct colecția centrală și cântările personale, fără import sau catalog separat în fluxul normal. La deschidere, o cântare din sursă primește automat o copie editabilă locală; modificările înlocuiesc afișarea originalului, iar arhivarea ascunde originalul. Adaugă creează o cântare proprie. Programele pot alege din întreaga bibliotecă. Atribuirea sursei se păstrează. Modificările sunt locale până la configurarea backend-ului privat; nu publicăm automat date personale în GitHub. Căutarea include titluri și autori din index, respectiv versurile deja salvate local.
+
 ## Catalog Resurse Creștine
 Catalogul comun este servit direct din GitHub Pages, cu index automat și versuri încărcate pe segmente. Arhiva originală nu este încă disponibilă pentru importul central; manifestul public este gol. Vezi [ghidul de import și condițiile de licențiere](docs/CATALOG.md). Importul local opțional rămâne disponibil.

@@ -102,7 +102,8 @@ test('local library remains available after going offline',async({page,context})
 
 test('OpenSong catalog imports XML, preserves chorus and source, avoids duplicate',async({page})=>{
  await page.goto('/');
- await page.getByRole('button',{name:'Catalog Resurse Creștine',exact:true}).click();
+ await page.locator('#nav').getByRole('button',{name:'Setări',exact:true}).click();
+ await page.getByRole('button',{name:'Administrare colecție',exact:true}).click();
  await page.getByText('Import local opțional',{exact:true}).click();
  const xml='<song><title>Cântare demonstrativă</title><author>Autor Test</author><key>G</key><theme>Crăciun</theme><lyrics>[V1]&#10; Text original de test&#10;[C]&#10; Refren original de test</lyrics></song>';
  await page.getByLabel('Alege arhiva ZIP sau fișierele OpenSong').setInputFiles({name:'demo.xml',mimeType:'application/xml',buffer:Buffer.from(xml)});
@@ -115,4 +116,28 @@ test('OpenSong catalog imports XML, preserves chorus and source, avoids duplicat
  await expect(page.getByRole('heading',{name:'Cântare demonstrativă'})).toBeVisible();
  await expect(page.getByText('Resurse Creștine – OpenSong · Autor Test')).toBeVisible();
  await expect(page.locator('.chorus')).toBeVisible();
+});
+
+test('shared collection is visible in the main library and opens as an editable song without an import',async({page})=>{
+ const crypto=require('node:crypto'),hash=s=>crypto.createHash('sha256').update(s).digest('hex'),version='c'.repeat(16),id='d'.repeat(64);
+ const row={id,title:'Cântare comună de test',author:'Autor Test',key:'G',number:'13',categories:['Crăciun'],shard:0};
+ const index=JSON.stringify([row]),part=JSON.stringify([{...row,lyrics:'[Strofa 1]\\nText original de test\\n\\n[Refren]\\nRefren test'.replace(/\\n/g,'\n'),copyright:'',presentation:'',ccli:'',filename:'test.xml'}]);
+ const prefix='catalog/'+version+'/',manifest={schema:1,state:'ready',version,count:1,index:{path:prefix+'index.json',sha256:hash(index)},shards:[{path:prefix+'part-0000.json',sha256:hash(part),count:1}]};
+ await page.route('**/catalog/manifest.json',r=>r.fulfill({json:manifest}));
+ await page.route('**/'+prefix+'index.json',r=>r.fulfill({body:index,contentType:'application/json'}));
+ await page.route('**/'+prefix+'part-0000.json',r=>r.fulfill({body:part,contentType:'application/json'}));
+ await page.goto('/');
+ await expect(page.locator('.row-title')).toContainText(row.title);
+ await page.getByRole('button',{name:/Cântare comună de test/}).click();
+ await expect(page.getByRole('heading',{name:row.title})).toBeVisible();
+ await page.getByRole('button',{name:'Editează',exact:true}).click();
+ await page.getByLabel('Titlu',{exact:true}).fill('Cântare modificată de test');
+ await page.getByRole('button',{name:'Salvează',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Cântare modificată de test'})).toBeVisible();
+ await page.getByRole('button',{name:'Înapoi',exact:true}).click();
+ await expect(page.locator('.row-title')).toHaveCount(1);
+ await expect(page.locator('.row-title')).toContainText('Cântare modificată de test');
+ await addSong(page,'Cântare proprie de test');
+ await page.getByRole('button',{name:'Înapoi',exact:true}).click();
+ await expect(page.locator('.row-title')).toHaveCount(2);
 });

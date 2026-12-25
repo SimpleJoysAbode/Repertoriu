@@ -1,13 +1,13 @@
 {
   "name": "repertoriu",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node tests/model.test.cjs && node tests/static.test.cjs && node tests/catalog.test.cjs && node tests/catalog-shared.test.cjs",
-    "check": "node --check web/model.js && node --check web/store.js && node --check web/cloud.js && node --check web/catalog-shared.js && node --check web/catalog.js && node --check web/app.js && node --check web/sw.js && node --check scripts/build.cjs && npm test",
+    "test": "node tests/model.test.cjs && node tests/static.test.cjs && node tests/catalog.test.cjs && node tests/catalog-shared.test.cjs && node tests/library.test.cjs",
+    "check": "node --check web/model.js && node --check web/store.js && node --check web/cloud.js && node --check web/catalog-shared.js && node --check web/catalog.js && node --check web/library.js && node --check web/app.js && node --check web/sw.js && node --check scripts/build.cjs && npm test",
     "build": "npm run check && node scripts/build.cjs",
     "build:local": "npm run check && node scripts/build.cjs --local",
     "start": "npm run build:local && python -m http.server 8080 --bind 127.0.0.1 --directory dist",
