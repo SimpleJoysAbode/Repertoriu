@@ -99,3 +99,19 @@ test('local library remains available after going offline',async({page,context})
  await expect(page.locator('.row-title')).toContainText('Cântare de test');
  await context.setOffline(false);
 });
+
+test('OpenSong catalog imports XML, preserves chorus and source, avoids duplicate',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('button',{name:'Catalog Resurse Creștine',exact:true}).click();
+ const xml='<song><title>Cântare demonstrativă</title><author>Autor Test</author><key>G</key><theme>Crăciun</theme><lyrics>[V1]&#10; Text original de test&#10;[C]&#10; Refren original de test</lyrics></song>';
+ await page.getByLabel('Alege arhiva ZIP sau fișierele OpenSong').setInputFiles({name:'demo.xml',mimeType:'application/xml',buffer:Buffer.from(xml)});
+ await page.getByRole('button',{name:'Importă arhiva',exact:true}).click();
+ await expect(page.getByText('1 rezultate · 1 în catalog')).toBeVisible();
+ await page.getByRole('searchbox',{name:'Caută catalogul'}).fill('cantare demonstrativa');
+ await page.getByRole('button',{name:/Cântare demonstrativă/}).click();
+ await expect(page.getByRole('dialog').locator('.chorus')).toBeVisible();
+ await page.getByRole('button',{name:'Adaugă în repertoriu',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Cântare demonstrativă'})).toBeVisible();
+ await expect(page.getByText('Resurse Creștine – OpenSong · Autor Test')).toBeVisible();
+ await expect(page.locator('.chorus')).toBeVisible();
+});

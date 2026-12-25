@@ -41,3 +41,6 @@ Directorul rezultat este `dist/`. Nu publica directorul integral al repository-u
 
 ## Teste
 `npm run check` pentru sintaxă și regresii. Pentru testele browser, instalează local Playwright: `npm install --no-save @playwright/test`, `npx playwright install chromium webkit`, apoi `npm run test:browser`. Testele browser nu înlocuiesc verificarea fizică pe iPhone/iPad.
+
+## Catalog Resurse Creștine
+Descarcă arhiva oficială de pe https://www.resursecrestine.ro/programe-crestine/136877/cantarile-de-pe-resurse-crestine-in-format-open-song-24-603-cantari (prima arhivă, pentru proiecție). În aplicație, Cântări → Catalog Resurse Creștine → alege ZIP-ul din Fișiere → Importă arhiva. Poți căuta titlu/autor/număr, filtra categorii și adăuga cântări selectate în repertoriul personal. Catalogul rămâne local în IndexedDB, fără a publica versurile în repository. Importul nu confirmă licențele individuale; respectă drepturile de utilizare. Arhiva reală nu este inclusă în GitHub și trebuie descărcată de utilizator. ZIP standard (deflate/stored) și fișiere OpenSong XML sunt suportate; alte formate necesită dezarhivare prealabilă. Catalogul se importă separat pe fiecare dispozitiv.
