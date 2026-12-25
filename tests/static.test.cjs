@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const app=fs.readFileSync('web/app.js','utf8'),sw=fs.readFileSync('web/sw.js','utf8'),html=fs.readFileSync('web/index.html','utf8'),sql=fs.readFileSync('supabase/001_init.sql','utf8');
+assert.equal((app.match(/new Audio\(/g)||[]).length,1,'Playback constructor must have one explicit entry point');
+assert.match(app,/showDialog\('Confirmă pornirea audio'/);
+assert.match(app,/if\(worship\|\|tab!=='audio'\|\|selected!==a.songId\)throw Error/);
+assert.match(app,/function worshipMode\(on\)\{[^}]*stopAudio\(\)/);
+assert.doesNotMatch(html,/<audio|autoplay/i);
+assert.match(sw,/u\.origin!==self\.location\.origin/);
+assert.match(sql,/enable row level security/i);
+assert.match(sql,/values \('repertoriu-audio','repertoriu-audio',false/);
+assert.match(sql,/where id=p_library and revision=p_revision/);
+console.log('PASS 9 static release checks (not browser or live database tests)');

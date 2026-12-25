@@ -3,7 +3,8 @@ globalThis.RCloud = (() => {
  const M=globalThis.RModel, config=globalThis.REPERTORIU_CONFIG||{};
  const url=String(config.url||'').replace(/\/+$/,''),key=String(config.key||'');
  const configured=!!(url&&key);
- if(configured&&(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!/^(sb_publishable_|eyJ)/.test(key)))throw Error('Configurație cloud invalidă. Folosește URL-ul proiectului și cheia publică.');
+ function publicKey(k){if(/^sb_publishable_[A-Za-z0-9_-]+$/.test(k))return true;if(!/^eyJ/.test(k))return false;try{const p=k.split('.')[1];return JSON.parse(atob(p.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(p.length/4)*4,'='))).role==='anon'}catch{return false}}
+ if(configured&&(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!publicKey(key)))throw Error('Configurație cloud invalidă. Folosește URL-ul proiectului și cheia publică.');
  const sessionKey='repertoriu-session:'+url;
  let session=null,refreshing=null;
  if(configured){try{session=JSON.parse(localStorage.getItem(sessionKey)||'null')}catch{}}

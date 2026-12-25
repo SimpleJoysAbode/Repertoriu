@@ -2,9 +2,15 @@
   "name": "repertoriu",
   "private": true,
   "version": "0.2.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node tests/model.test.cjs",
-    "check": "node --check web/model.js && node --check web/store.js && node --check web/cloud.js && node --check web/app.js && node --check web/sw.js && npm test",
-    "start": "python -m http.server 8080 --directory web"
+    "test": "node tests/model.test.cjs && node tests/static.test.cjs",
+    "check": "node --check web/model.js && node --check web/store.js && node --check web/cloud.js && node --check web/app.js && node --check web/sw.js && node --check scripts/build.cjs && npm test",
+    "build": "npm run check && node scripts/build.cjs",
+    "build:local": "npm run check && node scripts/build.cjs --local",
+    "start": "npm run build:local && python -m http.server 8080 --bind 127.0.0.1 --directory dist",
+    "test:browser": "playwright test"
   }
 }

@@ -1,11 +1,11 @@
 'use strict';
-const CACHE='repertoriu-shell-v2-1';
-const ASSETS=['./','./index.html','./style.css','./config.js','./model.js','./store.js','./cloud.js','./app.js','./manifest.webmanifest','./icon.svg'];
+const CACHE='repertoriu-shell-__BUILD_ID__';
+const ASSETS=['./','./index.html','./style.css','./config.js','./model.js','./store.js','./cloud.js','./app.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('repertoriu-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
- if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return}
+ if(e.request.mode==='navigate'){e.respondWith(caches.match('./index.html').then(c=>c||fetch(e.request)));return}
  if(!ASSETS.some(p=>new URL(p,self.registration.scope).href===u.href))return;
  e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)));
 });
