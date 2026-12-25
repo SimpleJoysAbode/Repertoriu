@@ -37,7 +37,7 @@ test('program planning does not create performances',async({page})=>{
  await page.getByLabel('Biserica / locația').fill('Biserica Test');
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await page.getByRole('button',{name:'Adaugă cântare',exact:true}).click();
- await page.getByLabel('Cântare',{exact:true}).selectOption({label:'P001 · Cântare de test'});
+ await page.getByLabel('Cântare',{exact:true}).selectOption({label:'Cântare de test'});
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await expect(page.getByText('0 / 1 cântări marcate ca interpretate')).toBeVisible();
  await page.locator('#nav').getByRole('button',{name:'Istoric'}).click();
@@ -80,7 +80,7 @@ test('explicit program confirmation creates one history entry',async({page})=>{
  await page.getByLabel('Biserica / locația').fill('Biserica Test');
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await page.getByRole('button',{name:'Adaugă cântare',exact:true}).click();
- await page.getByLabel('Cântare',{exact:true}).selectOption({label:'P001 · Cântare de test'});
+ await page.getByLabel('Cântare',{exact:true}).selectOption({label:'Cântare de test'});
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await page.getByRole('button',{name:'Marchează',exact:true}).click();
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
@@ -156,4 +156,24 @@ test('compressed GitHub collection loads in unified list, including full lyrics 
  await page.getByRole('button',{name:/Cântare comprimată/}).click();
  await expect(page.getByRole('heading',{name:row.title})).toBeVisible();
  await expect(page.getByRole('button',{name:'Editează',exact:true})).toBeVisible();
+});
+
+test('worship lyrics center and repeated A+ taps change font not viewport',async({page})=>{
+ await page.goto('/');await addSong(page);
+ await page.getByRole('button',{name:'Mod slujbă',exact:true}).click();
+ const before=await page.locator('.lyrics').evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+ for(let i=0;i<4;i++)await page.getByRole('button',{name:'A+',exact:true}).click();
+ const after=await page.locator('.lyrics').evaluate(e=>({font:parseFloat(getComputedStyle(e).fontSize),align:getComputedStyle(e).textAlign,scale:visualViewport?.scale||1}));
+ expect(after.font).toBe(before+8);expect(after.align).toBe('center');expect(after.scale).toBe(1);
+ await expect(page.getByRole('button',{name:'A+',exact:true})).toHaveCSS('touch-action','manipulation');
+});
+test('song numbers are hidden by default and can be enabled',async({page})=>{
+ await page.goto('/');await addSong(page);await expect(page.locator('.songhead .caption')).toHaveCount(0);await page.getByRole('button',{name:'Înapoi',exact:true}).click();await expect(page.locator('.list-pane .num')).toHaveCount(0);
+ await page.locator('#nav').getByRole('button',{name:'Setări',exact:true}).click();await page.getByLabel('Afișează numerele cântărilor').check();await page.locator('#nav').getByRole('button',{name:'Cântări',exact:true}).click();await expect(page.locator('.list-pane .num')).toHaveText('P001');
+});
+test('startup indicates loading and transitions to library',async({page})=>{
+ let release;const hold=new Promise(resolve=>{release=resolve});
+ await page.route('**/catalog/manifest.json',async r=>{await hold;await r.fulfill({json:{schema:1,state:'awaiting-source',count:0,index:null,shards:[]}})});
+ await page.goto('/');try{await expect(page.locator('#startup')).toBeVisible();await expect(page.locator('#startup-progress')).toBeVisible()}finally{release()}
+ await expect(page.locator('#startup')).toHaveCount(0);await expect(page.getByRole('heading',{name:'Cântări',exact:true})).toBeVisible();
 });
