@@ -1,12 +1,26 @@
-# Importul colecției Resurse Creștine
-Pagina oficială: https://www.resursecrestine.ro/programe-crestine/136877/cantarile-de-pe-resurse-crestine-in-format-open-song-24-603-cantari. Pagina descrie 24.603 cântări și o arhivă de proiecție OpenSong. Numărul real se calculează la import. Descărcarea solicită verificare pe site; nu încercăm să o ocolim. Nu redistribuim arhiva sau versurile prin repository-ul public.
+# Catalog comun Resurse Creștine
 
-## Utilizare
-1. Descarcă arhiva oficială de proiecție și salveaz-o în Fișiere.
-2. Cântări → Catalog Resurse Creștine → selectează ZIP (sau XML OpenSong individuale) → Importă arhiva.
-3. Catalogul este căutabil offline. Deschide o cântare pentru previzualizare; adaug-o individual sau selectează mai multe (maximum 200 per operațiune).
-4. Cântările adăugate se comportă ca cele personale: gamă, categorii, notițe, audio, programe și istoric.
-5. Reimportul deduplică în catalog după SHA-256 al titlului normalizat și versurilor. Nu suprascrie cântările personale deja importate, inclusiv editările.
+Sursă: https://www.resursecrestine.ro/programe-crestine/136877/cantarile-de-pe-resurse-crestine-in-format-open-song-24-603-cantari
+Condiții: https://www.resursecrestine.ro/index.php/termeni-si-conditii
+Licența declarată de site: https://creativecommons.org/licenses/by-nc-sa/3.0/
+Site-ul avertizează că unele materiale încărcate de colaboratori pot să nu aibă permisiunea titularului. Publicarea în GitHub necesită verificarea drepturilor pentru materialele incluse. Nu se includ fișiere audio de pe site.
 
-## Limite
-ZIP standard, fără criptare sau ZIP64. Maximum 160 MiB arhivă, 320 MiB conținut dezarhivat, 50.000 fișiere, 512 KiB per XML. Deflate necesită browser cu DecompressionStream('deflate-raw'); alternativ dezarhivează în Fișiere. Sunt păstrate autor, copyright, gamă, categorii și ordinea de prezentare dacă există. Ordinea originală este afișată în previzualizare, nu se aplică automat repetarea strofelor. Verifică formatarea cântărilor și licențele individuale. Stocarea locală poate fi ștearsă de browser; catalogul poate fi reimportat. Nu se includ fișiere audio de pe site. Importul complet pe arhiva reală și pe iPhone trebuie validat după descărcare.
+## Stare
+Manifestul inițial are 0 cântări și starea awaiting-source. Arhiva originală nu a fost descărcată: site-ul solicită verificare manuală. Nu confunda implementarea catalogului cu publicarea colecției.
+
+## Publicare centrală
+1. Descarcă arhiva OpenSong pentru proiecție de pe pagina oficială.
+2. Verifică drepturile de redistribuire. Creează o listă UTF-8 cu numele exacte ale fișierelor autorizate, câte unul pe linie.
+3. Rulează local, din rădăcina repository-ului:
+
+    python3 scripts/catalog_import.py /cale/cantari.zip --approved-list approved.txt
+
+   Opțiunea --all-reviewed este destinată exclusiv unei arhive ale cărei materiale sunt toate verificate pentru publicare. Nu publica arhiva neverificată.
+4. Verifică raportul (număr fișiere, valide, duplicate, omise, erori), autorii și metadatele.
+5. Testează cu python3 tests/catalog_import_test.py și npm test. Commit-uiește manifestul și directorul versiunii din web/catalog/ în main; publică același arbore web/ pe gh-pages. Nu include datele personale sau credențiale.
+6. Aplicația citește automat manifestul și indexul de pe GitHub Pages. Versurile se încarcă pe segmente, cu SHA-256, și sunt păstrate local pentru acces offline. Butonul Salvează tot catalogul offline descarcă toate segmentele disponibile.
+
+## Formate și limite
+ZIP standard, maximum 160 MiB comprimat, 320 MiB dezarhivat, 50.000 fișiere, 512 KiB per XML. Se păstrează autor, copyright, gamă, categorii, număr, CCLI și ordinea de prezentare. Formatul textului este adaptat pentru Repertoriu, iar duplicatele de titlu normalizat și versuri sunt eliminate. Segmente de maximum 200 cântări și 2 MiB. Ordinea strofelor trebuie verificată. Conversia nu garantează validitatea licențelor individuale.
+
+Importul local rămâne opțional. Cântările adăugate în repertoriu, înregistrările, notițele și istoricul nu sunt incluse în catalogul public. Configurarea actuală a datelor personale rămâne locală; sincronizarea privată necesită un backend autentificat.

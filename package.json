@@ -11,6 +11,7 @@
     "build": "npm run check && node scripts/build.cjs",
     "build:local": "npm run check && node scripts/build.cjs --local",
     "start": "npm run build:local && python -m http.server 8080 --bind 127.0.0.1 --directory dist",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:catalog-import": "python3 tests/catalog_import_test.py"
   }
 }

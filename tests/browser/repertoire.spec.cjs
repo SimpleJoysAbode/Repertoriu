@@ -103,6 +103,7 @@ test('local library remains available after going offline',async({page,context})
 test('OpenSong catalog imports XML, preserves chorus and source, avoids duplicate',async({page})=>{
  await page.goto('/');
  await page.getByRole('button',{name:'Catalog Resurse Creștine',exact:true}).click();
+ await page.getByText('Import local opțional',{exact:true}).click();
  const xml='<song><title>Cântare demonstrativă</title><author>Autor Test</author><key>G</key><theme>Crăciun</theme><lyrics>[V1]&#10; Text original de test&#10;[C]&#10; Refren original de test</lyrics></song>';
  await page.getByLabel('Alege arhiva ZIP sau fișierele OpenSong').setInputFiles({name:'demo.xml',mimeType:'application/xml',buffer:Buffer.from(xml)});
  await page.getByRole('button',{name:'Importă arhiva',exact:true}).click();

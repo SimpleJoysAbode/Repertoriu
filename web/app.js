@@ -303,9 +303,10 @@ const catalogUI = (function catalogUI(){
  function previewCatalog(id){
   return RC.get(id).then(r=>{
    if(!r||!catalogMode||page!=='songs'||selected||busy)return;
+   const licenseLink=node('a','','Condiții de licențiere · CC BY-NC-SA 3.0');licenseLink.href='https://creativecommons.org/licenses/by-nc-sa/3.0/';licenseLink.target='_blank';licenseLink.rel='noopener noreferrer';
    const body=node('div','catalog-preview stack compact',muted([r.author,r.key,r.categories.join(' · ')].filter(Boolean).join(' · ')||'Resurse Creștine'),r.copyright?muted(r.copyright):null,r.presentation?muted('Ordine originală: '+r.presentation):null);
    let i=0;for(const b of M.lyricBlocks(r.lyrics)){const section=node('section','catalog-verse'+(b.type==='chorus'?' chorus':''),cap(b.label||(b.type==='chorus'?'Refren':'Strofa '+(++i))),node('div','lyricline',b.lines.join('\n').replace(/\{[^}]*\}/g,'')));body.append(section)}
-   showDialog(r.title,[body,muted('Sursa: Resurse Creștine – OpenSong. Verifică textul, ordinea și drepturile de utilizare.')],async()=>{await addCatalog([id],true)},{saveLabel:already(r)?'Deschide din repertoriu':'Adaugă în repertoriu',cancelLabel:'Înapoi'})
+   showDialog(r.title,[body,muted('Sursa: Resurse Creștine – OpenSong. Format adaptat; verifică ordinea și drepturile fiecărei cântări.'),sourceLink(),licenseLink],async()=>{await addCatalog([id],true)},{saveLabel:already(r)?'Deschide din repertoriu':'Adaugă în repertoriu',cancelLabel:'Înapoi'})
   })
  }
  async function loadCatalog(){
