@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../web/text.js');require('../web/model.js');require('../web/library.js');require('../web/catalog-shared.js');
+const {RText:T,RModel:M,RLibrary:L,RSharedCatalog:C}=globalThis;
+const r={id:'a'.repeat(64),sourceId:'1234',title:'[unnamed]',lyrics:'[Strofa 1]\n/: {G}Şi azi cântăm, :/\n\n[Refren]\nDomnul Dumnezeu ne dă iubire',author:'Anonim',key:'',number:'',categories:[],copyright:'',presentation:'',ccli:'',filename:'[unnamed] - 1234'};
+assert.equal(T.cleanTitle(r),'Și azi cântăm');
+assert.equal(C.buildPackedRow(r,0).title,T.cleanRecord(r).title);
+assert.equal(T.isPlaceholderTitle(C.buildPackedRow(r,0).title),false);
+assert.equal(T.cleanRecord(r).id,r.id);
+assert.equal(T.cleanTitle({...r,title:'38 de ani singur'}),'38 de ani singur');
+assert.equal(T.cleanTitle({...r,title:'[unnamed]',lyrics:'[Refren]\n\n{G}\nText demonstrativ,',author:'Anonim'}),'Text demonstrativ');
+const d=M.empty(),id=L.materialize(d,r,'https://example.invalid'),s=d.songs[0];
+assert.equal(s.title,T.cleanTitle(r));s.title='[unnamed]';s.notes='Notițe de păstrat';s.favorite=true;
+assert.equal(T.songTitle(s),T.cleanTitle(r));assert.equal(L.rows(d,[C.buildPackedRow(r,0)])[0].title,T.cleanTitle(r));assert.equal(s.id,id);assert.equal(s.lyrics,r.lyrics);assert.equal(s.notes,'Notițe de păstrat');assert.equal(s.favorite,true);
+s.title='Titlul ales de mine';assert.equal(T.songTitle(s),'Titlul ales de mine');
+console.log('PASS 14 title recovery checks');
