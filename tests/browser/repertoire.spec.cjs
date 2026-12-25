@@ -177,3 +177,31 @@ test('startup indicates loading and transitions to library',async({page})=>{
  await page.goto('/');try{await expect(page.locator('#startup')).toBeVisible();await expect(page.locator('#startup-progress')).toBeVisible()}finally{release()}
  await expect(page.locator('#startup')).toHaveCount(0);await expect(page.getByRole('heading',{name:'Cântări',exact:true})).toBeVisible();
 });
+
+test('search filters survive song and tab navigation',async({page})=>{
+ await page.goto('/');await addSong(page);
+ await page.getByRole('button',{name:'Înapoi',exact:true}).click();
+ const q=page.getByRole('searchbox',{name:'Caută cântări'});
+ await q.fill('cantare de test');
+ await expect(page.locator('.row-title')).toContainText('Cântare de test');
+ await page.getByRole('button',{name:/Cântare de test/}).click();
+ await page.getByRole('button',{name:'Înapoi',exact:true}).click();
+ await expect(q).toHaveValue('cantare de test');
+ await expect(page.locator('.row-title')).toContainText('Cântare de test');
+ await page.locator('#nav').getByRole('button',{name:'Setări',exact:true}).click();
+ await expect(page.getByText('Instalare și utilizare',{exact:true})).toHaveCount(0);
+ await page.locator('#nav').getByRole('button',{name:'Cântări',exact:true}).click();
+ await expect(q).toHaveValue('cantare de test');
+ await expect(page.locator('.row-title')).toContainText('Cântare de test');
+ await page.getByRole('button',{name:'Categorie: Toate categoriile',exact:true}).click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.getByRole('dialog').getByRole('button',{name:'Toate categoriile',exact:true}).click();
+ await expect(page.locator('.row-title')).toContainText('Cântare de test');
+});
+test('wake button toggles, including unsupported screen lock',async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{throw Error('not supported')}}}));
+ await page.goto('/');await addSong(page);
+ const b=page.locator('.lyrics-tools [data-awake]');
+ await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await expect(b).toHaveAttribute('data-locked','false');
+ await b.click();await expect(b).toHaveAttribute('aria-pressed','false');
+});
