@@ -46,14 +46,87 @@ globalThis.RText = (function textFactory(){
   }
   return 'Cântare fără titlu'
  }
- function cleanTitle(r,ro=romanian(String(r.title??'')+'\n'+String(r.lyrics||'').slice(0,1800))){const title=stripNumber(restore(base(r.title,ro),ro).replace(/\s+/g,' '),r.sourceId);return isPlaceholderTitle(title)?recoverTitle(r):title}
- function songTitle(s){if(!s)return '';return s.source?.catalogId?(isPlaceholderTitle(s.title)?recoverTitle(s):stripNumber(s.title,s.source.sourceId)):s.title}
+ function cleanTitle(r,ro=romanian(String(r.title??'')+'\n'+String(r.lyrics||'').slice(0,1800))){const title=stripNumber(restore(base(r.title,ro),ro).replace(/\s+/g,' '),r.sourceId);return isPlaceholderTitle(title)?recoverTitle(r):sentenceTitle(title,ro,String(r.sourceId||''))}
+ function songTitle(s){if(!s)return '';return s.source?.catalogId?(isPlaceholderTitle(s.title)?recoverTitle(s):sentenceTitle(stripNumber(s.title,s.source.sourceId),romanian(s.title+'\n'+String(s.lyrics||'').slice(0,1800)),String(s.source.sourceId||''))):s.title}
  function cleanRecord(r){const ro=romanian(r.title+'\n'+r.lyrics);const optional=x=>/^(?:null|undefined|none|n\/a|-)$/i.test(String(x??'').trim())?'':String(x??'').trim();
   const title=cleanTitle(r,ro);
-  return {...r,title,author:base(optional(r.author),ro).replace(/\s+/g,' ').trim(),key:optional(r.key),number:optional(r.number),categories:(r.categories||[]).map(optional).filter(Boolean),lyrics:lyrics(r.lyrics,ro)}
+  return {...r,title,author:base(optional(r.author),ro).replace(/\s+/g,' ').trim(),key:optional(r.key),number:optional(r.number),categories:(r.categories||[]).map(optional).filter(Boolean),lyrics:sourceLyrics(lyrics(r.lyrics,ro),r.sourceId)}
  }
  function repeatDisplay(lines,label=''){const text=lines.join('\n'),matches=[...text.matchAll(/\/:([\s\S]*?):\/(?:[ \t]*(?:[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|\((\d+)\)))?/gi)];if(!matches.length)return {lines,count:null};let full=matches.length===1&&text.slice(0,matches[0].index).trim()===''&&text.slice(matches[0].index+matches[0][0].length).trim()===''&&!matches[0][1].includes('/:');if(full){const m=matches[0],count=Number(m[2]||m[3]||m[4]||2);if(count>=2&&count<=100&&m[1].trim())return {lines:m[1].trim().split('\n'),count:/[×x]\s*\d+/i.test(label)?null:count}}let out=text;for(const m of matches.reverse()){if(m[1].includes('/:')||!m[1].trim())continue;const count=Number(m[2]||m[3]||m[4]||2);if(count<2||count>100)continue;out=out.slice(0,m.index)+'⟲ '+m[1].trim()+' ×'+count+out.slice(m.index+m[0].length)}return {lines:out.split('\n'),count:null}}
+
+ function sentenceTitle(title,ro,sourceId=''){
+  const exact={'345953':'An după an','315739':'Așa cum sunt la Tine vin','315744':'Când sunt rănit de guri haine','208510':'Dumnezeu m-a creat','6753':'E prezent aici','6639':'Focu-ncercării','313996':'Hai, române','156198':'Iartă-mi păcatul','304525':'Mi-e dor, Isuse drag, de-a Ta prezență','318589':'O, ce tristă-mi este viața','239656':'O, creștine, al tău Tată','318592':'Și-a fost cândva o despărțire'};
+  if(exact[sourceId]&&title===title.toUpperCase())return exact[sourceId];
+  if(!ro)return title;
+  const [head,...rest]=title.split(/(?=\s+-\s+|\s*[\[(])/u),words=head.match(/\p{L}+/gu)||[];
+  if(words.length<3||!words.every(w=>w[0]===w[0].toUpperCase()))return title;
+  const common=new Set('a ai al ale am an ani ar asta atât atâta au avea avem azi aici acolo adânc ajutor adevăr adevărul apă aproape atotputernic bun bună bucurie cale cânt cântare cântări cer cerul ceri ce ceva cea cel cele cei care cât când câte către căci chiar cine copiii copii copil cred credință cruce cu cum da dar de din dă dacă după drag dragă dor dulce e el ea ești este eu față fără fi fie fost frumos har ia iar ieri iubire iubesc iubirea inimă inima în într înalt la larg le lor lume lumea lucru mare mari mă mai mea meu mi mine mult multă multe ne nici noi nor nou nouă nu o ori pace pâine pas peste pe pentru prin până poate poți pregătit prima refren rău rămas ridică rugăciune să se sfânt sfântă singur singură spre sub sunt suntem sus și te timp toată toate tot toți tu un una unde vă vechi veci veșnic viață vieții viu voie voi vrei zi zile'.split(' '));
+  let n=0;return head.replace(/\p{L}+/gu,w=>{n++;return n>1&&common.has(w.toLocaleLowerCase('ro'))?w.toLocaleLowerCase('ro'):w})+rest.join('')
+ }
+ function sourceLyrics(raw,sourceId){
+  // Verified against the author's poem, preserving this song's arrangement and repeat instructions.
+  let s=String(raw??'');
+  if(String(sourceId)==='250065'){
+   s=s.replace(/\bto[țţ]i copii\b/g,m=>m.slice(0,-5)+'copiii')
+    .replace(/^fără leagăn/gm,'Fără leagăn')
+    .replace(/^([șş]i plângea)/gm,m=>m[0].toUpperCase()+m.slice(1))
+    .replace(/(pe fa[țţ][ăa] macii)(?=\s*\n)/g,'$1.')
+    .replace(/(a fost Isus s[ăa]rac)(?=\s*\n\s*\/:)/g,'$1,')
+    .replace(/(a fost Isus copil)(?=\s*\n\s*\/:)/g,'$1,')
+    .replace(/(mieii-n zori, pl[ăa]p[âa]nzii)(?=\s*\n)/g,'$1,');
+  }
+  return s
+ }
+ function repeatPlan(lines,label=''){
+  // Parse a repeat as a group rather than inserting symbols into a lyric line.
+  // An unmatched marker does not imply a number of repetitions.
+  const text=lines.join('\n').replace(/\[\s*:/g,'/:').replace(/:\s*\]/g,':/');
+  const root={parts:[]},stack=[root];let at=0;
+  const top=()=>stack[stack.length-1],push=s=>{if(s)top().parts.push(s)};
+  const marks=/\/[ \t]*:|:[ \t]*\/(?!\/)(?:[ \t]*(?:\([ \t]*(?:[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|bis)[ \t]*\)|[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|\((\d+)\)))?/gi;
+  for(const m of text.matchAll(marks)){
+   push(text.slice(at,m.index));at=m.index+m[0].length;
+   if(m[0][0]==='/'){const group={parts:[],count:null,uncertain:true};top().parts.push(group);stack.push(group)}
+   else if(stack.length>1){const group=stack.pop(),n=Number(m[1]||m[2]||m[3]||m[4]||m[5]||2);group.count=n>=2&&n<=100?n:null;group.uncertain=group.count===null}
+   else {
+    // A closing marker alone is ambiguous: annotate the preceding text, if any.
+    const parts=top().parts,last=parts[parts.length-1];if(typeof last==='string'&&last.trim()){parts.pop();const p=last.lastIndexOf('\n');if(p>=0&&last.slice(0,p))parts.push(last.slice(0,p));parts.push({parts:[last.slice(p+1)],count:null,uncertain:true})}
+   }
+  }
+  push(text.slice(at));
+  function normalize(parts){
+   let result=[];
+   for(let p of parts){
+    if(typeof p==='string'){
+     // Isolated explicit line-end counts are safe. Do not interpret ordinary "de N ori".
+     for(const line of p.split('\n')){
+      const m=line.match(/^(.*?\S)[ \t]*(?:\([ \t]*(?:([x×])[ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|bis)[ \t]*\)|[ \t]+[x×][ \t]*(\d+)|[ \t]+(\d+)[ \t]*x)[ \t]*$/i);
+      if(m){const n=Number(m[3]||m[4]||m[5]||m[6]||2);if(n>=2&&n<=100){result.push({parts:[m[1]],count:n,uncertain:false});continue}}
+      result.push(line);
+     }
+    }else{
+     p={...p,parts:normalize(p.parts)};
+     // Common damaged OpenSong pattern: an opener repeated at the last line,
+     // with a single closer. Recover one repeated passage, not two nested ones.
+     const useful=p.parts.filter(x=>typeof x!=='string'||x.trim());
+     const last=useful[useful.length-1];
+     if(p.uncertain&&useful.length>1&&typeof last==='object'&&last.count&&useful.slice(0,-1).every(x=>typeof x==='string')){
+      p={parts:[...useful.slice(0,-1),...last.parts],count:last.count,uncertain:false,repaired:true};
+     }
+     if(p.parts.some(x=>typeof x!=='string'||x.trim()))result.push(p)
+    }
+   }
+   // Ignore whitespace-only edges of groups, but preserve blank lines inside text.
+   while(result.length&&typeof result[0]==='string'&&!result[0].trim())result.shift();
+   while(result.length&&typeof result[result.length-1]==='string'&&!result[result.length-1].trim())result.pop();
+   return result
+  }
+  const parts=normalize(root.parts);
+  if(parts.length===1&&typeof parts[0]==='object'&&parts[0].count&&new RegExp('[×x]\\s*'+parts[0].count+'\\b','i').test(label))return parts[0].parts;
+  return parts
+ }
+
  function displayTitle(s){return String(s??'').trim().replace(/^\s*0\d[.\s]+/,'').replace(/^[\s"'„“”’‘`]+/,'')}
  function searchText(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim()}
- return {base,restore,romanian,lyrics,cleanRecord,cleanTitle,stripNumber,isPlaceholderTitle,recoverTitle,songTitle,repeatDisplay,displayTitle,searchText}
+ return {base,restore,romanian,lyrics,cleanRecord,cleanTitle,stripNumber,isPlaceholderTitle,recoverTitle,songTitle,repeatDisplay,repeatPlan,sentenceTitle,sourceLyrics,displayTitle,searchText}
 })();
