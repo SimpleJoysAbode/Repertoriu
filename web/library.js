@@ -45,7 +45,7 @@ globalThis.RLibrary = (function libraryFactory(M){
   const known=d.songs.find(s=>sourceId(s)===r.id);if(known)return known.id;
   const exact=d.songs.find(s=>!sourceId(s)&&norm(s.title)===norm(r.title)&&s.lyrics.trim().normalize('NFC')===r.lyrics.trim().normalize('NFC'));
   const s=exact||M.newSong(d,{title:r.title,key:r.key,lyrics:r.lyrics,categories:r.categories.join(', '),notes:''});
-  s.source={catalogId:r.id,collection:'Resurse Creștine – OpenSong',url:source,author:r.author||'',copyright:r.copyright||'',presentation:r.presentation||'',originalNumber:r.number||'',catalogNumber:r.catalogNumber||null,sourceId:r.sourceId||'',ccli:r.ccli||'',alternateSources:r.alternateSources||[]};
+  s.source={catalogId:r.id,collection:'Resurse Creștine – OpenSong',url:source,author:r.author||'',copyright:r.copyright||'',presentation:r.presentation||'',originalNumber:r.number||'',catalogNumber:r.catalogNumber||null,textRevision:2,sourceId:r.sourceId||'',ccli:r.ccli||'',alternateSources:r.alternateSources||[]};
   return s.id
  }
  return {rows,facets,materialize,numberLabel};

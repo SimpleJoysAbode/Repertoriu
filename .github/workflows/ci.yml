@@ -25,6 +25,13 @@ jobs:
             echo "Production build unexpectedly succeeded without backend settings"
             exit 1
           fi
+      - name: Check out complete public catalog for validation
+        uses: actions/checkout@v4
+        with:
+          ref: catalog-data
+          path: catalog-fixture
+          persist-credentials: false
+      - run: node tests/full-catalog.test.cjs
       - name: Verify install assets
         run: |
           test -f dist/index.html

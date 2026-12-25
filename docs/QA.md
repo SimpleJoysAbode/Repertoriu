@@ -39,3 +39,5 @@ Playwright include scenarii de bază pentru Chromium mobile/desktop și WebKit. 
 
 ## 0.7 content and UI audit
 Fixed native replaceChildren null rendering; stable separate personal P-number labels; Romanian-aware ordering ignoring leading quotes; filters reset; debounced query; safe normalization of cedilla, punctuation and invisible characters; conservative Romanian word restoration, corrected section labels, complete-repeat markers, editable preview correction. Original gzip, source IDs, authored wording outside deterministic corrections, and local personal edits preserved. No claim of complete contextual proofreading. Browser regression results must be checked separately.
+
+0.7.1: Contextual correction avoids blanket substitution of ambiguous possessives and tense forms; protects chord tokens and links. Repeat pairs retain explicit counts, including partial repeats; unmatched markers remain visible for review. Existing edited copies are not overwritten. Full archive validation added to CI using the uploaded catalog branch. Browser tests use a hermetic fixture to avoid dependence on the live 25,944-song dataset during unrelated CRUD tests.
