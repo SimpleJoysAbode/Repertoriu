@@ -1,0 +1,10 @@
+{
+  "name": "repertoriu",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "test": "node tests/model.test.cjs",
+    "check": "node --check web/model.js && node --check web/store.js && node --check web/cloud.js && node --check web/app.js && node --check web/sw.js && npm test",
+    "start": "python -m http.server 8080 --directory web"
+  }
+}
