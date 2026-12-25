@@ -1,0 +1,52 @@
+name: Repertoriu quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build:local
+      - name: Confirm production refuses missing backend settings
+        run: |
+          if node scripts/build.cjs; then
+            echo "Production build unexpectedly succeeded without backend settings"
+            exit 1
+          fi
+      - name: Verify install assets
+        run: |
+          test -f dist/index.html
+          test -f dist/icon-192.png
+          test -f dist/icon-512.png
+          ! grep -q '__BUILD_ID__' dist/sw.js
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save @playwright/test
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-failure-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
