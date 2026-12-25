@@ -33,7 +33,8 @@ globalThis.RModel = (function modelFactory(idGenerator){
   function lyricBlocks(raw){let result=[],current={type:'verse',label:'',lines:[]};function flush(){if(current.lines.some(l=>l.trim()))result.push(current);current={type:'verse',label:'',lines:[]}}for(const line of String(raw).replace(/\r/g,'').split('\n')){let m=line.trim().match(/^\[(strofa|refren|punte|bridge|intro|final)[^\]]*\]$/i);if(m){flush();current={type:normalize(m[1])==='refren'?'chorus':'verse',label:line.trim().slice(1,-1),lines:[]}}else if(!line.trim()){flush()}else current.lines.push(line)}flush();return result}
   function mark(d,songId,v){const p=v.programId?d.programs.find(x=>x.id===v.programId):null;if(p){check(p.status!=='cancelled','Programul este anulat.');const i=p.items.find(x=>x.id===v.itemId);check(i&&i.songId===songId,'Elementul nu mai există.');const existing=d.performances.find(h=>h.programId===p.id&&h.itemId===i.id);if(existing)return existing}
     const h={id:id(),songId,date:v.date,location:v.location.trim(),key:v.key?.trim()||'',notes:v.notes?.trim()||'',programId:p?.id||null,itemId:p?v.itemId:null,createdAt:iso()};d.performances.push(h);return h}
-  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
+  const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
   function merge(base,local,remote,choices={}){
     const out=empty(),conflicts=[],renumbered=[];
     for(const k of collections){const B=new Map(base[k].map(a=>[a.id,a])),L=new Map(local[k].map(a=>[a.id,a])),R=new Map(remote[k].map(a=>[a.id,a]));
