@@ -30,7 +30,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   return p.songs
  }
  function buildPackedIndex(songs){
-  const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const normalize=s=>globalThis.RText?globalThis.RText.searchText(s):String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   return songs.map((r,i)=>({id:r.id,title:r.title,author:r.author,key:r.key,number:r.number,categories:r.categories,sourceId:r.sourceId,catalogNumber:i+1,searchText:normalize([r.title,r.author,r.lyrics,r.number,r.sourceId,i+1].join(' '))}))
  }
  function validateIndex(a,m){
@@ -82,14 +82,14 @@ globalThis.RSharedCatalog = (function sharedFactory(){
    const reader=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
    const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,parts=[];
    try{for(;;){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>expanded)err('Colecția decomprimată este prea mare.');parts.push(decoder.decode(x.value,{stream:true}))}parts.push(decoder.decode())}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
-   const songs=validatePack(JSON.parse(parts.join('')),desc);
+   const songs=validatePack(JSON.parse(parts.join('')),desc).map(r=>globalThis.RText.cleanRecord(r));
    return {b,songs}
   }
   let decoded,saved=false;
   if(response){try{decoded=await decode(response);saved=true}catch{await cache.delete(remote).catch(()=>{})}}
   if(!decoded){
    response=await fetch(remote,{cache:'no-store',credentials:'omit'});
-   if(response.status===404)return false;
+   if(response.status===404)err('Fișierul colecției nu este disponibil temporar.');
    decoded=await decode(response);
    if(cache){try{await cache.put(remote,new Response(decoded.b,{headers:{'Content-Type':'application/gzip'}}));saved=true}catch{}}
   }
@@ -112,7 +112,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
    }
    try{
     const r=await fetch(u,{cache:'no-store',credentials:'same-origin'});
-    if(r.status===404){manifest=null;rows=[];lookup.clear();status={state:'awaiting-source',count:0,offline:false,error:''};if(cache)await cache.delete(u).catch(()=>{});return rows}
+    if(r.status===404)err('Manifestul colecției lipsește temporar.');
     return await loadVersion(r,false)
    }catch(e){
     try{const saved=cache&&await cache.match(u);if(saved)return await loadVersion(saved,true)}catch{}

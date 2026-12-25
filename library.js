@@ -2,8 +2,8 @@
 globalThis.RLibrary = (function libraryFactory(M){
  'use strict';
  const collator=new Intl.Collator('ro',{sensitivity:'base',numeric:true});
- const norm=x=>M.normalize(x).replace(/\s+/g,' ');
- const compare=(x,y)=>collator.compare(x.title,y.title)||collator.compare(x.ref,y.ref);
+ const norm=x=>globalThis.RText?globalThis.RText.searchText(x):M.normalize(x).replace(/\s+/g,' ');
+ const compare=(x,y)=>collator.compare(globalThis.RText?globalThis.RText.displayTitle(x.title):x.title,globalThis.RText?globalThis.RText.displayTitle(y.title):y.title)||collator.compare(x.ref,y.ref);
  const original=(r)=>String(r.catalogNumber||r.number||'').trim();
  const sourceId=s=>s.source?.catalogId||null;
  function sourceNumber(r){const n=original(r);return /^\d+$/.test(n)&&Number.isSafeInteger(Number(n))?Number(n):Infinity}
@@ -17,7 +17,7 @@ globalThis.RLibrary = (function libraryFactory(M){
    const author=s.source?.author||'',sourceRow=sourceRows.get(sourceId(s)),catalogNum=s.source?.catalogNumber||sourceRow?.catalogNumber,num=catalogNum||s.number,ref=s.id;
    const hay=words.length?norm([s.title,s.lyrics,num,author,s.source?.originalNumber,s.source?.sourceId].filter(v=>v!=null).join(' ')):'';
    if(words.some(w=>!hay.includes(w))||cat&&!s.categories.some(c=>norm(c)===cat)||key&&norm(s.key)!==key)continue;
-   result.push({ref,localId:s.id,catalogId:sourceId(s),title:s.title,key:s.key,categories:s.categories,author,number:num,numberLabel:catalogNum?String(catalogNum):String(num).padStart(3,'0'),favorite:s.favorite,learn:s.learn,latest:latest.get(s.id)||null,archived:s.archived})
+   result.push({ref,localId:s.id,catalogId:sourceId(s),title:s.title,key:s.key,categories:s.categories,author,number:num,numberLabel:catalogNum?String(catalogNum):'P'+String(num).padStart(3,'0'),favorite:s.favorite,learn:s.learn,latest:latest.get(s.id)||null,archived:s.archived})
   }
   if(!o.archived&&!o.favorite&&!o.learn){
    for(const r of index||[]){
@@ -27,7 +27,7 @@ globalThis.RLibrary = (function libraryFactory(M){
    }
   }
   return result.sort((a,b)=>{
-   if(o.sort==='number'){if(a.number!==b.number)return a.number<b.number?-1:1}
+   if(o.sort==='number'){if(!!a.catalogId!==!!b.catalogId)return a.catalogId?-1:1;if(a.number!==b.number)return a.number<b.number?-1:1}
    if(o.sort==='recent'||o.sort==='rare'){const x=a.latest?.date||'',y=b.latest?.date||'';if(x!==y)return o.sort==='recent'?y.localeCompare(x):x.localeCompare(y)}
    return compare(a,b)
   })
@@ -39,13 +39,14 @@ globalThis.RLibrary = (function libraryFactory(M){
   for(const s of [...d.songs,...(index||[]).filter(r=>!overrides.has(r.id))]){for(const c of s.categories)add(cats,c);add(keys,s.key)}
   return {categories:[...cats.values()].sort(collator.compare),keys:[...keys.values()].sort(collator.compare)}
  }
+ function numberLabel(s){return s.source?.catalogNumber?String(s.source.catalogNumber):'P'+String(s.number).padStart(3,'0')}
  function materialize(d,r,source){
   if(!r||!r.id||!r.lyrics)throw Error('Cântarea nu este disponibilă.');
   const known=d.songs.find(s=>sourceId(s)===r.id);if(known)return known.id;
   const exact=d.songs.find(s=>!sourceId(s)&&norm(s.title)===norm(r.title)&&s.lyrics.trim().normalize('NFC')===r.lyrics.trim().normalize('NFC'));
   const s=exact||M.newSong(d,{title:r.title,key:r.key,lyrics:r.lyrics,categories:r.categories.join(', '),notes:''});
-  s.source={catalogId:r.id,collection:'Resurse Creștine – OpenSong',url:source,author:r.author||'',copyright:r.copyright||'',presentation:r.presentation||'',originalNumber:r.number||'',catalogNumber:r.catalogNumber||null,sourceId:r.sourceId||'',ccli:r.ccli||'',alternateSources:r.alternateSources||[]};
+  s.source={catalogId:r.id,collection:'Resurse Creștine – OpenSong',url:source,author:r.author||'',copyright:r.copyright||'',presentation:r.presentation||'',originalNumber:r.number||'',catalogNumber:r.catalogNumber||null,textRevision:2,sourceId:r.sourceId||'',ccli:r.ccli||'',alternateSources:r.alternateSources||[]};
   return s.id
  }
- return {rows,facets,materialize};
+ return {rows,facets,materialize,numberLabel};
 })(globalThis.RModel);
