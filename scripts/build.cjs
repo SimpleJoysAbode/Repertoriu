@@ -23,6 +23,6 @@
  fs.rmSync(out,{recursive:true,force:true});fs.cpSync(src,out,{recursive:true});fs.writeFileSync(path.join(out,'config.js'),'globalThis.REPERTORIU_CONFIG = Object.freeze('+JSON.stringify({url,key})+');\n');
  for(const n of [192,512])fs.writeFileSync(path.join(out,'icon-'+n+'.png'),icon(n));
  const hash=crypto.createHash('sha256');for(const f of fs.readdirSync(out).sort()){hash.update(f);hash.update(fs.readFileSync(path.join(out,f)))}const version=hash.digest('hex').slice(0,16),swFile=path.join(out,'sw.js');
- fs.writeFileSync(swFile,fs.readFileSync(swFile,'utf8').replace('__BUILD_ID__',version));
+ fs.writeFileSync(swFile,fs.readFileSync(swFile,'utf8').replace(/repertoriu-shell-static-[^']+/, 'repertoriu-shell-'+version));
  console.log('Built '+(local?'local evaluation':'authenticated cloud')+' app: dist/ ('+version+')');
 })();

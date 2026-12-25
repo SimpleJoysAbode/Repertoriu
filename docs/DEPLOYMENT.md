@@ -4,6 +4,17 @@
 GitHub păstrează exclusiv codul și documentația. Supabase stochează biblioteca comună și fișierele audio private; Cloudflare Pages servește fișierele statice ale aplicației prin HTTPS. Codul este static și poate fi vizibil vizitatorilor; datele sunt protejate de autentificare și de regulile RLS. Nu presupune că un repository privat face automat site-ul privat. Dacă este necesară restricționarea accesului și la codul servit, configurează suplimentar un control de acces la hosting.
 Costurile și limitele depind de planurile furnizorilor. Nu se activează automat abonamente plătite. Limita inițială a aplicației este 25 MiB/fișier audio, 10 minute/înregistrare și 8 MiB document de metadate cloud. Backup cu audio: 100 MiB binar înainte de codare. Urmărește cota de stocare și trafic.
 
+## Deployment static, fără build (modelul Buget zilnic)
+Directorul `web/` este complet și poate fi publicat direct pe un serviciu HTTPS de hosting static. Include manifest, iconițe PNG, service worker și toate scripturile. Nu este necesar Node.js, npm sau Supabase pentru testarea locală pe iPhone.
+- Repository: SimpleJoysAbode/Repertoriu (private), branch main.
+- Framework: None. Build command: exit 0 (sau gol). Publish/output directory: web.
+- Publică exclusiv conținutul web/, nu întregul repository.
+- Configurația implicită este local-only; datele introduse pe iPhone nu sunt partajate automat cu iPad-ul sau alt utilizator. Pentru test folosește date demonstrative.
+- Pentru actualizări static-only, schimbă versiunea CACHE din web/sw.js odată cu actualizarea fișierelor. Pentru build-urile generate, scriptul calculează automat hash-ul versiunii.
+- Dacă folosești GitHub Pages, activează Settings → Pages → Source: GitHub Actions și rulează workflow-ul "Publish Repertoriu static site". Disponibilitatea pentru repo privat depinde de planul GitHub; nu schimba repository-ul în public. Workflow-ul publică numai web/, fără date personale.
+- După publicare, deschide URL-ul real în Safari → Partajare → Adaugă pe ecranul principal. Nu folosi linkul de la fișierul GitHub ca web app.
+- Pentru sincronizare comună, păstrează procedura Supabase de mai jos. Nu comite parole, tokenuri GitHub sau chei privilegiate.
+
 ## 1. Supabase
 1. Creează un proiect dedicat pe https://supabase.com/dashboard. Alege o regiune UE disponibilă, dacă este convenabil.
 2. Deschide SQL Editor. Rulează integral `supabase/001_init.sql` o singură dată într-un proiect nou.

@@ -12,7 +12,11 @@ npm start
 ```
 Deschide http://127.0.0.1:8080 pe același calculator. Datele rămân în browser (IndexedDB). Nu folosi fișierul HTML direct din Files: PWA, microfonul și service worker necesită HTTPS sau localhost.
 
-## Deployment
+## Deployment static direct
+
+Publică directorul `web/` ca site static HTTPS, fără build, la fel ca aplicația Buget zilnic. Pentru GitHub Pages: Settings → Pages → GitHub Actions, apoi workflow-ul `Publish Repertoriu static site`. Pentru Cloudflare Pages: branch `main`, framework `None`, build `exit 0`, output `web`. Datele rămân locale până la configurarea backend-ului. Nu există încă un URL live confirmat.
+
+## Deployment cu sincronizare cloud
 Urmează [ghidul de instalare](docs/DEPLOYMENT.md). Producția necesită Supabase URL și cheie publică. Build-ul de producție refuză configurarea incompletă.
 ```sh
 npm run build
