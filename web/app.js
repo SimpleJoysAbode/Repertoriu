@@ -249,7 +249,7 @@ function lyricsView(box,s,p,i){
  }
  function addPassages(parent,parts){
   for(const part of parts){if(typeof part==='string'){if(part.trim())parent.append(lineNode(part));else parent.append(node('div','lyricgap'));continue}
-   const group=node('div','repeat-passage'+(part.uncertain?' repeat-uncertain':'')),badge=node('span','repeat-tag',part.count?'×'+part.count:'Repetare');
+   const single=part.parts.length===1&&typeof part.parts[0]==='string';const group=node('div','repeat-passage'+(single?' repeat-single':'')+(part.uncertain?' repeat-uncertain':'')),badge=node('span','repeat-tag',part.count?'×'+part.count:'Repetare');
    badge.title=part.count?'Repetă pasajul de '+part.count+' ori':'Marcaj de repetare incomplet în sursă';group.append(badge);const text=node('div','repeat-text');addPassages(text,part.parts);group.append(text);parent.append(group)
   }
  }

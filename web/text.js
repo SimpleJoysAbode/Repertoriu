@@ -84,7 +84,7 @@ globalThis.RText = (function textFactory(){
   const text=lines.join('\n').replace(/\[\s*:/g,'/:').replace(/:\s*\]/g,':/');
   const root={parts:[]},stack=[root];let at=0;
   const top=()=>stack[stack.length-1],push=s=>{if(s)top().parts.push(s)};
-  const marks=/\/[ \t]*:|:[ \t]*\/(?!\/)(?:[ \t]*(?:\([ \t]*(?:[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|bis)[ \t]*\)|[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|\((\d+)\)))?/gi;
+  const marks=/\/[ \t]*:|:[ \t]*\/+(?:[ \t]*(?:\([ \t]*(?:[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|bis)[ \t]*\)|[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|\((\d+)\)))?/gi;
   for(const m of text.matchAll(marks)){
    push(text.slice(at,m.index));at=m.index+m[0].length;
    if(m[0][0]==='/'){const group={parts:[],count:null,uncertain:true};top().parts.push(group);stack.push(group)}
