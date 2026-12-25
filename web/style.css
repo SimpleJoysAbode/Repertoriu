@@ -26,3 +26,51 @@ button.text-link{border:0;background:transparent;padding:4px 0;justify-content:f
 @media(min-width:768px) and (max-width:950px){.tablet-widget{grid-template-columns:1fr 1.4fr}.widget-next{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:8px 0 0}}
 body.worship .songhead{text-align:center;align-items:center}body.worship .songhead>.bar{justify-content:center;width:100%}body.worship .songhead>.bar:first-child{justify-content:space-between}body.worship .lyrics{max-width:1100px;width:100%;margin-inline:auto;text-align:center;gap:clamp(16px,2.4vw,32px);padding:20px clamp(8px,3vw,32px) 48px}body.worship .lyricblock{text-align:center;max-width:100%;width:100%;margin-inline:auto}body.worship .lyricline{text-align:center;overflow-wrap:break-word;line-height:1.42}body.worship .chorus{border-left:0;border-radius:6px;padding:16px 8px}body.worship .lyrics-tools{justify-content:center;position:sticky;top:0;z-index:4;background:var(--surface)}.lyrics-tools button,.lyrics-tools input[type=range],button{touch-action:manipulation}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.lyrics-tools button{user-select:none;-webkit-user-select:none;min-width:44px}
 @media(prefers-reduced-motion:reduce){.startup-spinner{animation:none}}
+
+/* 0.9: opaque safe areas, accessible tablet rail, restrained motion. */
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--header-offset:calc(var(--top) + var(--safe-top));--ease:cubic-bezier(.2,.7,.2,1);background:var(--surface)}
+body{min-height:100dvh;background:var(--bg);isolation:isolate}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--safe-top);z-index:30;background:var(--surface);pointer-events:none}
+#top{padding-top:calc(8px + var(--safe-top));min-height:var(--header-offset);background:var(--surface);opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none}
+html{scroll-padding-top:calc(var(--header-offset) + 12px)}
+.shell{min-height:calc(100dvh - var(--header-offset))}
+nav{top:var(--header-offset);height:calc(100dvh - var(--header-offset));background:var(--bg)}
+nav button{border-radius:11px;transition:background .16s var(--ease),color .16s var(--ease),transform .16s var(--ease)}
+nav button:active,button:active:not(:disabled){transform:scale(.98)}
+nav button.active{box-shadow:inset 3px 0 var(--accent)}
+button{border-radius:8px;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .13s var(--ease)}
+.row{transition:background-color .15s var(--ease);border-radius:0}
+.row:active:not(:disabled){transform:none;background:var(--soft)}
+input:not([type=checkbox]):not([type=range]),textarea,select{border-radius:9px}
+select{appearance:none;-webkit-appearance:none;padding:11px 38px 11px 13px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23777f75' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;background-size:18px;min-height:46px;font-weight:500;cursor:pointer}
+select:focus{border-color:var(--accent)}
+.filters{gap:7px}.filters select{font-size:14px}
+.theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.theme-choice{border:1px solid transparent;min-height:42px;font-size:14px;padding:8px 4px;background:transparent}
+.theme-choice[aria-pressed=true]{background:var(--surface);border-color:var(--line);box-shadow:0 1px 5px #0001;color:var(--text);font-weight:650}
+.version-label{font-size:12px;color:var(--secondary);text-align:center;padding:12px}
+.awake-control{white-space:normal;min-height:44px;font-size:13px;border-radius:8px}
+.awake-control[data-locked=true]{background:var(--soft);border-color:var(--accent);color:var(--text)}
+.awake-control[aria-pressed=true][data-locked=false]{border-style:dashed}
+.lyrics-tools{top:var(--header-offset);background:var(--surface);opacity:1;isolation:isolate;box-shadow:0 1px 0 var(--line)}
+body.worship{background:var(--surface)}
+body.worship #main{padding-top:var(--safe-top);padding-bottom:calc(24px + var(--safe-bottom))}
+body.worship .lyrics-tools{position:sticky;top:var(--safe-top);z-index:10;background:var(--surface);opacity:1;box-shadow:0 -1px 0 var(--surface),0 1px 0 var(--line)}
+body.worship .lyrics-tools::before{content:"";position:absolute;inset:calc(-1 * var(--safe-top)) -16px 100%;background:var(--surface);pointer-events:none}
+body.worship .lyrics{padding-bottom:48px}
+.lyricgap{height:.35em}
+.repeat-passage{position:relative;margin:.22em 0;padding:.15em .55em .28em;border-inline-start:2px solid var(--accent);border-radius:4px;background:var(--soft)}
+.repeat-tag{display:block;width:max-content;font-family:inherit;font-size:12px;font-weight:650;color:var(--secondary);letter-spacing:.025em;line-height:1.35;margin:0 0 2px;padding:2px 6px;border:1px solid var(--line);border-radius:20px;background:var(--surface);font-style:normal}
+.repeat-text{min-width:0}
+.repeat-uncertain{border-inline-start-style:dashed}
+.repeat-passage .repeat-passage{margin:4px 0;background:transparent}
+body.worship .repeat-passage{width:min(100%,max-content);max-width:100%;margin:.22em auto;padding:.18em .7em .28em;border-inline-start:2px solid var(--accent);border-inline-end:2px solid var(--accent);background:var(--soft);border-radius:8px}
+body.worship .repeat-tag{margin:0 auto 3px;font-size:12px}
+body.worship .repeat-text{text-align:center}
+body.worship .chorus .repeat-passage{background:var(--surface)}
+body.worship .lyricline{font-style:normal}
+@media(min-width:768px){:root{--navw:118px}.shell{grid-template-columns:var(--navw) minmax(0,1fr)}nav{padding:14px 8px;gap:8px}nav button{flex-direction:column;justify-content:center;gap:6px;min-height:76px;padding:10px 4px;font-size:12px}nav button span{display:block}nav button svg{width:26px;height:26px}nav button.active{box-shadow:none;border-color:var(--line)}.shell.no-nav{display:block}.split{grid-template-columns:minmax(210px,.88fr) minmax(0,1.35fr)}}
+@media(min-width:1200px){:root{--navw:164px}nav button{min-height:60px;flex-direction:row;justify-content:flex-start;padding:12px;gap:10px;font-size:14px}}
+@media(max-width:767px){.shell nav{top:auto;height:auto;background:var(--surface)}nav button.active{box-shadow:none}.awake-control{font-size:12px}.theme-choice{font-size:13px}body.worship .lyrics-tools{gap:5px;padding:7px 8px}body.worship .lyrics-tools input[type=range]{width:75px}body.worship .lyrics-tools .check{min-height:40px}}
+@media(prefers-reduced-motion:no-preference){main>.stack,main>.split,main>.tablet-widget{animation:page-enter .18s var(--ease) both}@keyframes page-enter{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
