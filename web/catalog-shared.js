@@ -6,7 +6,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
  const text=(x,max)=>typeof x==='string'&&x.length<=max;
  const meta=r=>r&&sha(r.id)&&text(r.title,400)&&r.title.trim()&&text(r.author,1000)&&text(r.key,100)&&text(r.number,100)&&Array.isArray(r.categories)&&r.categories.length<=40&&r.categories.every(x=>text(x,100));
  const err=s=>{throw Error(s)};
- let manifest=null,rows=[],lookup=new Map(),packedRecords=null,packedSaved=false,pending=null,chunkLoads=new Map(),status={state:'unknown',count:0,offline:false,error:''};
+ let manifest=null,rows=[],lookup=new Map(),packedRecords=null,packedSaved=false,packedClient=null,pending=null,chunkLoads=new Map(),listeners=new Set(),status={state:'unknown',count:0,offline:false,error:''};
  function validateManifest(m){
   if(!m||m.schema!==1||!Number.isInteger(m.count)||m.count<0||m.count>MAX_COUNT||!Array.isArray(m.shards)||m.shards.length>MAX_COUNT)err('Manifest catalog invalid.');
   if(m.state==='awaiting-source'&&m.count===0&&m.index===null&&m.shards.length===0){if(m.packed)validatePackDescriptor(m.packed);return m}
@@ -35,6 +35,14 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   return {id:r.id,title,author,key:r.key,number:r.number,categories:r.categories,sourceId:r.sourceId,catalogNumber:i+1,searchReady:true,searchText:normalize(r.lyrics.replace(/\{[^}]*\}/g,'').replace(/^\[[^\]\n]*\]$/gm,''))}
  }
  function buildPackedIndex(songs){return songs.map(buildPackedRow)}
+ function progress(phase,detail='',fraction=null){for(const f of listeners){try{f({phase,detail,fraction})}catch{}}}
+ function createWorker(){
+  const worker=new Worker(new URL('./catalog-worker.js?v=080',location.href)),requests=new Map();let seq=0,dead=false;
+  function close(error){dead=true;worker.terminate();for(const p of requests.values()){clearTimeout(p.timer);p.reject(error)}requests.clear()}
+  worker.onmessage=e=>{const m=e.data;if(m.type==='progress'){progress(m.phase,m.detail,m.fraction);return}if(m.type==='saved'){if(packedClient===client){packedSaved=true;status={...status,cached:true}}return}const p=requests.get(m.id);if(!p)return;requests.delete(m.id);clearTimeout(p.timer);if(m.error)p.reject(Error(m.error));else p.resolve(m.result)};
+  worker.onerror=e=>close(Error(e.message||'Procesorul colecției nu este disponibil.'));
+  const client={close,get dead(){return dead},call(action,args={}){if(dead)return Promise.reject(Error('Procesorul colecției a fost oprit.'));return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>close(Error('Încărcarea colecției a durat prea mult.')),90000);requests.set(id,{resolve,reject,timer});worker.postMessage({id,action,...args})})}};return client
+ }
  function validateIndex(a,m){
   if(!Array.isArray(a)||a.length!==m.count)err('Index catalog incomplet.');
   let ids=new Set(),counts=m.shards.map(()=>0);
@@ -65,12 +73,16 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   return {data,cached};
  }
  function set(m,index,offline){
-  manifest=m;rows=index;lookup=new Map(index.map(r=>[r.id,r]));packedRecords=null;packedSaved=false;chunkLoads.clear();
+  manifest=m;rows=index;lookup=new Map(index.map(r=>[r.id,r]));packedRecords=null;packedClient?.close(Error('Catalog actualizat.'));packedClient=null;packedSaved=false;chunkLoads.clear();
   status={state:m.state,count:m.count,offline,error:''};return rows;
  }
  async function loadPack(desc){
   validatePackDescriptor(desc);
   const remote='https://raw.githubusercontent.com/SimpleJoysAbode/Repertoriu/catalog-data/'+desc.path+'?v='+desc.sha256;
+  if(manifest?.version===desc.sha256.slice(0,16)&&((packedClient&&!packedClient.dead)||packedRecords)&&rows.length===desc.count)return true;
+  if(typeof Worker==='function'&&typeof document!=='undefined'){
+   let client;try{client=createWorker();const result=await client.call('open',{desc,remote});if(!Array.isArray(result.rows)||result.rows.length!==desc.count)throw Error('Index incomplet.');set({state:'ready',count:result.rows.length,version:desc.sha256.slice(0,16)},result.rows,!navigator.onLine);packedClient=client;packedSaved=!!result.cached;status={...status,packed:true,cached:packedSaved,prepared:!!result.prepared};return true}catch(e){client?.close(e);progress('cache','Se încearcă modul compatibil…')}
+  }
   const cache=await storage();
   // Cache the verified compressed bytes, not a second uncompressed copy.
   let response=cache&&await cache.match(remote);
@@ -84,18 +96,18 @@ globalThis.RSharedCatalog = (function sharedFactory(){
    const reader=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
    const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,parts=[];
    try{for(;;){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>expanded)err('Colecția decomprimată este prea mare.');parts.push(decoder.decode(x.value,{stream:true}))}parts.push(decoder.decode())}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
-   const songs=validatePack(JSON.parse(parts.join('')),desc).map(r=>globalThis.RText.cleanRecord(r));
+   const songs=validatePack(JSON.parse(parts.join('')),desc);
    return {b,songs}
   }
   let decoded,saved=false;
   if(response){try{decoded=await decode(response);saved=true}catch{await cache.delete(remote).catch(()=>{})}}
   if(!decoded){
-   response=await fetch(remote,{cache:'no-store',credentials:'omit'});
+   progress('download','Se descarcă biblioteca…');response=await fetch(remote,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(60000)});
    if(response.status===404)err('Fișierul colecției nu este disponibil temporar.');
    decoded=await decode(response);
    if(cache){try{await cache.put(remote,new Response(decoded.b,{headers:{'Content-Type':'application/gzip'}}));saved=true}catch{}}
   }
-  const index=buildPackedIndex(decoded.songs);
+  progress('index','Se pregătește indexul de căutare…');const index=[];for(let i=0;i<decoded.songs.length;i+=250){for(let j=i;j<Math.min(i+250,decoded.songs.length);j++)index.push(buildPackedRow(decoded.songs[j],j));progress('index',index.length.toLocaleString('ro-RO')+' cântări',index.length/decoded.songs.length);await new Promise(r=>setTimeout(r,0))}
   set({state:'ready',count:index.length,version:desc.sha256.slice(0,16)},index,!navigator.onLine);
   packedRecords=new Map(decoded.songs.map((r,i)=>[r.id,{...r,catalogNumber:i+1}]));packedSaved=saved;
   status={...status,packed:true,cached:saved};
@@ -113,7 +125,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
     return set(m,a,offline)
    }
    try{
-    const r=await fetch(u,{cache:'no-store',credentials:'same-origin'});
+    progress('manifest','Se verifică versiunea colecției…');const r=await fetch(u,{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(3500)});
     if(r.status===404)err('Manifestul colecției lipsește temporar.');
     return await loadVersion(r,false)
    }catch(e){
@@ -128,12 +140,12 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   const expected=rows.filter(r=>r.shard===i);
   const promise=asset(m.shards[i],MAX_CHUNK,a=>validateChunk(a,expected)).finally(()=>chunkLoads.delete(key));chunkLoads.set(key,promise);return promise;
  }
- async function get(id){if(packedRecords)return packedRecords.get(id);const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);return p.data.find(x=>x.id===id)}
+ async function get(id){if(packedClient)return packedClient.call('get',{songId:id});if(packedRecords){const r=packedRecords.get(id);return r?{...globalThis.RText.cleanRecord(r),title:lookup.get(id)?.title||r.title}:undefined;}const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);return p.data.find(x=>x.id===id)}
  async function prefetch(onProgress=()=>{},cancelled=()=>false){
   if(!manifest?.count)await load();if(!manifest?.count)err('Catalogul central nu este publicat.');
-  if(packedRecords){onProgress({done:1,saved:packedSaved?1:0,total:1});return {done:1,saved:packedSaved?1:0,total:1}}
+  if(packedRecords||packedClient){onProgress({done:1,saved:packedSaved?1:0,total:1});return {done:1,saved:packedSaved?1:0,total:1}}
   const m=manifest;let done=0,saved=0;for(let i=0;i<m.shards.length;i++){if(cancelled())break;if(manifest!==m)err('Catalogul a fost actualizat. Reîncearcă.');const p=await part(i);done++;if(p.cached)saved++;onProgress({done,saved,total:m.shards.length})}
   return {done,saved,total:m.shards.length};
  }
- return {load,get,prefetch,status:()=>({...status}),validateManifest,validateIndex,validateChunk,validatePackDescriptor,validatePack,buildPackedIndex,buildPackedRow};
+ return {load,get,prefetch,status:()=>({...status}),subscribe(f){listeners.add(f);return ()=>listeners.delete(f)},validateManifest,validateIndex,validateChunk,validatePackDescriptor,validatePack,buildPackedIndex,buildPackedRow};
 })();
