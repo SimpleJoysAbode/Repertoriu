@@ -2,9 +2,9 @@ const {test,expect}=require('@playwright/test');
 async function addSong(page,title='Cântare de test'){
  await page.getByRole('button',{name:'Adaugă',exact:true}).click();
  await page.getByLabel('Titlu',{exact:true}).fill(title);
- await page.getByLabel('Gamă',{exact:true}).fill('Sol major');
- await page.getByLabel('Categorii (separate prin virgulă)').fill('Crăciun, Laudă');
- await page.getByLabel('Versuri',{exact:false}).first().fill('[Strofa 1]\\n{G}Text de test\\n\\n[Refren ×2]\\nRând de refren'.replace(/\\n/g,'\n'));
+ await page.locator('input[name=key]').fill('Sol major');
+ await page.locator('input[name=categories]').fill('Crăciun, Laudă');
+ await page.locator('textarea[name=lyrics]').fill('[Strofa 1]\\n{G}Text de test\\n\\n[Refren ×2]\\nRând de refren'.replace(/\\n/g,'\n'));
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await expect(page.getByRole('heading',{name:title})).toBeVisible();
 }
@@ -37,7 +37,7 @@ test('program planning does not create performances',async({page})=>{
  await page.getByLabel('Biserica / locația').fill('Biserica Test');
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await page.getByRole('button',{name:'Adaugă cântare',exact:true}).click();
- await page.getByLabel('Cântare',{exact:true}).selectOption({label:'1 · Cântare de test'});
+ await page.getByLabel('Cântare',{exact:true}).selectOption({label:'P001 · Cântare de test'});
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await expect(page.getByText('0 / 1 cântări marcate ca interpretate')).toBeVisible();
  await page.locator('#nav').getByRole('button',{name:'Istoric'}).click();
@@ -66,7 +66,7 @@ test('audio is never started by navigation or cancelling; explicit confirmation 
  expect(await count()).toBe(0);
  await page.getByRole('button',{name:'Deschide audio',exact:true}).click();
  await page.getByRole('button',{name:'Pornește audio',exact:true}).click();
- expect(await count()).toBe(1);
+ await expect.poll(count).toBe(1);
  await page.getByRole('button',{name:'Mod slujbă',exact:true}).click();
  await expect(page.locator('#audio-status')).toBeHidden();
  await expect(page.getByRole('button',{name:'Audio',exact:true})).toHaveCount(0);
@@ -80,7 +80,7 @@ test('explicit program confirmation creates one history entry',async({page})=>{
  await page.getByLabel('Biserica / locația').fill('Biserica Test');
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await page.getByRole('button',{name:'Adaugă cântare',exact:true}).click();
- await page.getByLabel('Cântare',{exact:true}).selectOption({label:'1 · Cântare de test'});
+ await page.getByLabel('Cântare',{exact:true}).selectOption({label:'P001 · Cântare de test'});
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await page.getByRole('button',{name:'Marchează',exact:true}).click();
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
@@ -149,6 +149,8 @@ test('compressed GitHub collection loads in unified list, including full lyrics 
  await page.route('**/catalog/manifest.json',r=>r.fulfill({json:{schema:1,state:'awaiting-source',count:0,index:null,shards:[],packed:{path:'repertoriu-cantari.json.gz',sha256:hash,count:1}}}));
  await page.route('https://raw.githubusercontent.com/SimpleJoysAbode/Repertoriu/catalog-data/repertoriu-cantari.json.gz?**',r=>r.fulfill({body:gz,contentType:'application/gzip',headers:{'Access-Control-Allow-Origin':'*'}}));
  await page.goto('/');await expect(page.locator('.row-title')).toContainText(row.title);
+ await expect(page.locator('.row')).not.toContainText('null');
+ await expect(page.locator('.row .key')).toHaveCount(0);
  await page.getByRole('searchbox',{name:'Caută cântări'}).fill('unic demonstrativ');
  await expect(page.locator('.row-title')).toContainText(row.title);
  await page.getByRole('button',{name:/Cântare comprimată/}).click();

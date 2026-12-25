@@ -36,3 +36,6 @@ Playwright include scenarii de bază pentru Chromium mobile/desktop și WebKit. 
 - Arhivarea păstrează fișierele; curățarea permanentă și orfanii sunt operațiuni administrative.
 - Nu există autentificare MFA în interfața actuală, resetare parolă self-service, editor WYSIWYG, transpunere automată, export PDF, import Word/PDF sau istoric complet de versiuni. Acestea rămân îmbunătățiri, nu cerințe confirmate pentru prima versiune.
 - Branding adaptat: culori neutre și fonturi de sistem, fără active corporative.
+
+## 0.7 content and UI audit
+Fixed native replaceChildren null rendering; stable separate personal P-number labels; Romanian-aware ordering ignoring leading quotes; filters reset; debounced query; safe normalization of cedilla, punctuation and invisible characters; conservative Romanian word restoration, corrected section labels, complete-repeat markers, editable preview correction. Original gzip, source IDs, authored wording outside deterministic corrections, and local personal edits preserved. No claim of complete contextual proofreading. Browser regression results must be checked separately.

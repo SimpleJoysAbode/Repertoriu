@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');require('../web/text.js');const T=globalThis.RText;
+assert.equal(T.base('Şi ţară'),'Și țară');
+assert.equal(T.base('a\x80\x93b'),'a–b');
+assert.equal(T.base('cu\u200b vânt'),'cu vânt');
+assert.equal(T.restore('SI Dumnezeu, cantari',true),'ȘI Dumnezeu, cântări');
+assert.equal(T.restore('canta fata viata',true),'canta fata viata');
+assert.equal(T.restore('Sing in the light',false),'Sing in the light');
+assert.equal(T.lyrics('[Strofa - C.]\nText',true),'[Refren]\nText');
+assert.equal(T.lyrics('[Strofa - S1]\nText',true),'[Secțiune 1]\nText');
+assert.equal(T.lyrics('[Strofa 1]\nText\nR: Refren',true),'[Strofa 1]\nText\n\n[Refren]\nRefren');
+assert.equal(T.lyrics('[Strofa 1]\n/: Text :/',true),'[Strofa 1]\n/: Text :/');
+assert.equal(T.displayTitle('01. „Cântare”'),'Cântare”');
+const r=T.cleanRecord({id:'stable',title:'Cantare',lyrics:'Isus si Domnul, pentru noi, cantari',author:'Nicu',key:'null',categories:['null','Laudă']});
+assert.equal(r.id,'stable');assert.equal(r.title,'Cântare');assert.equal(r.key,'');assert.deepEqual(r.categories,['Laudă']);assert.equal(r.lyrics,'Isus și Domnul, pentru noi, cântări');
+console.log('PASS 16 text normalization and preservation checks');

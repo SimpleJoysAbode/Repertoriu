@@ -16,3 +16,5 @@ button.text-link{border:0;background:transparent;padding:4px 0;justify-content:f
 .catalog-row{display:flex;align-items:center;gap:8px;padding:4px 10px;border-bottom:1px solid var(--line);min-height:60px}.catalog-row:last-child{border-bottom:0}.catalog-row>input{flex:none}.catalog-song{width:100%;border:0;background:transparent;text-align:left;justify-content:flex-start;padding:8px 0;min-width:0}.catalog-preview{max-height:48dvh;overflow-y:auto;padding-right:4px}.catalog-verse{padding:8px 0}.catalog-progress{width:100%;height:12px;accent-color:var(--accent)}
 
 .list-pane .count{font-variant-numeric:tabular-nums}.list-pane .num{max-width:60px;overflow-wrap:anywhere;white-space:normal}.list-pane .section-title{margin-bottom:0}.list-pane .bar.between{padding:2px 0}
+
+.row-sub:empty{display:none}.row .key{flex-shrink:0}.row{min-height:50px;padding:8px 10px}.repeat-mark{display:inline-block;margin-left:8px;color:var(--accent);font-weight:700;letter-spacing:0}.lyricblock .label{font-size:12px}.num{min-width:36px}.filters select{min-width:0}.row .grow{min-width:0}.row-title{overflow-wrap:anywhere}
