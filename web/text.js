@@ -97,8 +97,11 @@ globalThis.RText = (function textFactory(){
   push(text.slice(at));
   function normalize(parts){
    let result=[];
-   for(let p of parts){
+   for(let i=0;i<parts.length;i++){let p=parts[i];
     if(typeof p==='string'){
+     if(i>0&&typeof parts[i-1]!=='string')p=p.replace(/^[ \t]*\n/,'');
+     if(i<parts.length-1&&typeof parts[i+1]!=='string')p=p.replace(/\n[ \t]*$/,'');
+     if(!p.trim()&&!p.includes('\n'))continue;
      // Isolated explicit line-end counts are safe. Do not interpret ordinary "de N ori".
      for(const line of p.split('\n')){
       const m=line.match(/^(.*?\S)[ \t]*(?:\([ \t]*(?:([x×])[ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|bis)[ \t]*\)|[ \t]+[x×][ \t]*(\d+)|[ \t]+(\d+)[ \t]*x)[ \t]*$/i);

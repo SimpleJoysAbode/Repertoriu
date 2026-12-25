@@ -29,3 +29,6 @@ assert.equal(L.rows(saved,idx,{q:'cuvinte originale',favorite:true}).length,0);
 const favorited=M.clone(saved);favorited.songs[0].favorite=true;
 assert.equal(L.rows(favorited,idx,{q:'cuvinte originale',favorite:true}).length,1);
 console.log('PASS 25 repetition, typography and search-state checks');
+
+assert.equal(T.repeatPlan(['/: Text :/','Alt vers']).length,2);
+assert.equal(T.repeatPlan(['... x2'])[0].count,2);
