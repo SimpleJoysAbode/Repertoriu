@@ -1,8 +1,8 @@
 'use strict';
 (function workerMain(){
  'use strict';
- importScripts('./text.js?v=080','./catalog-shared.js?v=080');
- const C=globalThis.RSharedCatalog,T=globalThis.RText,SIZE=180,REV='080',cacheName='repertoriu-shared-catalog-v1';
+ importScripts('./text.js?v=081','./catalog-shared.js?v=081');
+ const C=globalThis.RSharedCatalog,T=globalThis.RText,SIZE=180,REV='081',cacheName='repertoriu-shared-catalog-v1';
  let db=null,version='',rows=[],lookup=new Map(),raw=null,opening=null,lastChunk=null;
  const send=(phase,detail='',fraction=null)=>postMessage({type:'progress',phase,detail,fraction});
  const request=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
@@ -12,7 +12,7 @@
  function ready(index){rows=index;lookup=new Map(index.map((r,i)=>[r.id,i]));lastChunk=null}
  async function open(desc,remote){
   version=desc.sha256+':'+REV;send('cache','Se verifică biblioteca salvată…');
-  try{db=await openDB();const snap=await read('index');if(snap?.version===version&&Array.isArray(snap.index)&&snap.index.length===desc.count){ready(snap.index);send('ready','Biblioteca locală este pregătită.',1);return {rows,cached:true,prepared:true}}}catch{db=null}
+  try{db=await openDB();const snap=await read('index');if(snap?.version===version&&Array.isArray(snap.index)&&snap.index.length===desc.count&&snap.index.every(r=>r&&typeof r.title==='string'&&!T.isPlaceholderTitle(r.title))){ready(snap.index);send('ready','Biblioteca locală este pregătită.',1);return {rows,cached:true,prepared:true}}}catch{db=null}
   let cache;try{cache=await caches.open(cacheName)}catch{}
   let saved=cache&&await cache.match(remote),response=saved;
   async function download(){send('download','Se descarcă biblioteca…',0);return fetch(remote,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(60000)})}
@@ -33,6 +33,6 @@
   save(index,raw).then(ok=>{if(ok){raw=null;postMessage({type:'saved'})}}).catch(()=>{});
   return {rows,cached,prepared:false}
  }
- async function song(id){const i=lookup.get(id);if(i===undefined)return undefined;let r=raw?.[i];if(!r){const chunk=Math.floor(i/SIZE);let values=lastChunk?.chunk===chunk?lastChunk.values:await read(version+':'+chunk);lastChunk={chunk,values};r=values?.[i%SIZE]}if(!r||r.id!==id)throw Error('Copia locală este incompletă. Reîncarcă biblioteca.');const fixed=T.cleanRecord(r);return {...fixed,title:rows[i].title,catalogNumber:i+1}}
+ async function song(id){const i=lookup.get(id);if(i===undefined)return undefined;let r=raw?.[i];if(!r){const chunk=Math.floor(i/SIZE);let values=lastChunk?.chunk===chunk?lastChunk.values:await read(version+':'+chunk);lastChunk={chunk,values};r=values?.[i%SIZE]}if(!r||r.id!==id)throw Error('Copia locală este incompletă. Reîncarcă biblioteca.');const fixed=T.cleanRecord(r);return {...fixed,title:T.isPlaceholderTitle(rows[i].title)?fixed.title:rows[i].title,catalogNumber:i+1}}
  self.onmessage=async e=>{const {id,action,desc,remote,songId}=e.data;try{let result;if(action==='open'){if(!opening)opening=open(desc,remote).finally(()=>{opening=null});result=await opening}else if(action==='get'){if(opening)await opening;result=await song(songId)}else throw Error('Acțiune necunoscută');postMessage({id,result})}catch(e){postMessage({id,error:e.message||String(e)})}};
 })();

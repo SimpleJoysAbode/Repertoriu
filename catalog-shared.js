@@ -37,7 +37,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
  function buildPackedIndex(songs){return songs.map(buildPackedRow)}
  function progress(phase,detail='',fraction=null){for(const f of listeners){try{f({phase,detail,fraction})}catch{}}}
  function createWorker(){
-  const worker=new Worker(new URL('./catalog-worker.js?v=080',location.href)),requests=new Map();let seq=0,dead=false;
+  const worker=new Worker(new URL('./catalog-worker.js?v=081',location.href)),requests=new Map();let seq=0,dead=false;
   function close(error){dead=true;worker.terminate();for(const p of requests.values()){clearTimeout(p.timer);p.reject(error)}requests.clear()}
   worker.onmessage=e=>{const m=e.data;if(m.type==='progress'){progress(m.phase,m.detail,m.fraction);return}if(m.type==='saved'){if(packedClient===client){packedSaved=true;status={...status,cached:true}}return}const p=requests.get(m.id);if(!p)return;requests.delete(m.id);clearTimeout(p.timer);if(m.error)p.reject(Error(m.error));else p.resolve(m.result)};
   worker.onerror=e=>close(Error(e.message||'Procesorul colecției nu este disponibil.'));
@@ -81,7 +81,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   const remote='https://raw.githubusercontent.com/SimpleJoysAbode/Repertoriu/catalog-data/'+desc.path+'?v='+desc.sha256;
   if(manifest?.version===desc.sha256.slice(0,16)&&((packedClient&&!packedClient.dead)||packedRecords)&&rows.length===desc.count)return true;
   if(typeof Worker==='function'&&typeof document!=='undefined'){
-   let client;try{client=createWorker();const result=await client.call('open',{desc,remote});if(!Array.isArray(result.rows)||result.rows.length!==desc.count)throw Error('Index incomplet.');set({state:'ready',count:result.rows.length,version:desc.sha256.slice(0,16)},result.rows,!navigator.onLine);packedClient=client;packedSaved=!!result.cached;status={...status,packed:true,cached:packedSaved,prepared:!!result.prepared};return true}catch(e){client?.close(e);progress('cache','Se încearcă modul compatibil…')}
+   let client;try{client=createWorker();const result=await client.call('open',{desc,remote});if(!Array.isArray(result.rows)||result.rows.length!==desc.count||result.rows.some(r=>globalThis.RText.isPlaceholderTitle(r.title)))throw Error('Index incomplet.');set({state:'ready',count:result.rows.length,version:desc.sha256.slice(0,16)},result.rows,!navigator.onLine);packedClient=client;packedSaved=!!result.cached;status={...status,packed:true,cached:packedSaved,prepared:!!result.prepared};return true}catch(e){client?.close(e);progress('cache','Se încearcă modul compatibil…')}
   }
   const cache=await storage();
   // Cache the verified compressed bytes, not a second uncompressed copy.
@@ -140,7 +140,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   const expected=rows.filter(r=>r.shard===i);
   const promise=asset(m.shards[i],MAX_CHUNK,a=>validateChunk(a,expected)).finally(()=>chunkLoads.delete(key));chunkLoads.set(key,promise);return promise;
  }
- async function get(id){if(packedClient)return packedClient.call('get',{songId:id});if(packedRecords){const r=packedRecords.get(id);return r?{...globalThis.RText.cleanRecord(r),title:lookup.get(id)?.title||r.title}:undefined;}const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);return p.data.find(x=>x.id===id)}
+ async function get(id){if(packedClient)return packedClient.call('get',{songId:id});if(packedRecords){const r=packedRecords.get(id);return r?{...globalThis.RText.cleanRecord(r),title:globalThis.RText.isPlaceholderTitle(lookup.get(id)?.title)?globalThis.RText.cleanTitle(r):lookup.get(id).title}:undefined;}const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);return p.data.find(x=>x.id===id)}
  async function prefetch(onProgress=()=>{},cancelled=()=>false){
   if(!manifest?.count)await load();if(!manifest?.count)err('Catalogul central nu este publicat.');
   if(packedRecords||packedClient){onProgress({done:1,saved:packedSaved?1:0,total:1});return {done:1,saved:packedSaved?1:0,total:1}}

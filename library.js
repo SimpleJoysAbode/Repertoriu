@@ -22,7 +22,7 @@ globalThis.RLibrary = (function libraryFactory(M){
   if(memo?.d===d&&memo.index===index)return memo;
   const latest=new Map();for(const h of d.performances){const x=latest.get(h.songId);if(!x||h.date>x.date||h.date===x.date&&String(h.createdAt)>String(x.createdAt))latest.set(h.songId,h)}
   const overrides=new Set(d.songs.map(sourceId).filter(Boolean)),c=catalog(index);
-  const local=d.songs.map(s=>{const author=s.source?.author||'',sourceRow=c.byId.get(sourceId(s)),catalogNum=s.source?.catalogNumber||sourceRow?.catalogNumber,num=catalogNum||s.number,title=titleFor(s.title,s.source?.sourceId);
+  const local=d.songs.map(s=>{const author=s.source?.author||'',sourceRow=c.byId.get(sourceId(s)),catalogNum=s.source?.catalogNumber||sourceRow?.catalogNumber,num=catalogNum||s.number,title=globalThis.RText?globalThis.RText.songTitle(s):titleFor(s.title,s.source?.sourceId);
    return row({ref:s.id,localId:s.id,catalogId:sourceId(s),key:s.key,categories:s.categories,author,number:num,numberLabel:catalogNum?String(catalogNum):'P'+String(num).padStart(3,'0'),sourceNumber:s.source?.sourceId||'',favorite:s.favorite,learn:s.learn,latest:latest.get(s.id)||null,archived:s.archived},title,searchNorm(s.lyrics.replace(/\{[^}]*\}/g,'').replace(/^\[[^\]\n]*\]$/gm,'')))}).sort(compare);
   const central=c.items.filter(r=>!overrides.has(r.catalogId)),all=[];let i=0,j=0;
   while(i<local.length||j<central.length){if(j===central.length||i<local.length&&compare(local[i],central[j])<=0)all.push(local[i++]);else all.push(central[j++])}
@@ -63,7 +63,8 @@ globalThis.RLibrary = (function libraryFactory(M){
  function materialize(d,r,source){
   if(!r||!r.id||!r.lyrics)throw Error('Cântarea nu este disponibilă.');const known=d.songs.find(s=>sourceId(s)===r.id);if(known)return known.id;
   const exact=d.songs.find(s=>!sourceId(s)&&norm(s.title)===norm(r.title)&&s.lyrics.trim().normalize('NFC')===r.lyrics.trim().normalize('NFC'));
-  const s=exact||M.newSong(d,{title:r.title,key:r.key,lyrics:r.lyrics,categories:r.categories.join(', '),notes:''});
+  const title=globalThis.RText?.isPlaceholderTitle(r.title)?globalThis.RText.cleanTitle(r):r.title;
+  const s=exact||M.newSong(d,{title,key:r.key,lyrics:r.lyrics,categories:r.categories.join(', '),notes:''});
   s.source={catalogId:r.id,collection:'Resurse Creștine – OpenSong',url:source,author:r.author||'',copyright:r.copyright||'',presentation:r.presentation||'',originalNumber:r.number||'',catalogNumber:r.catalogNumber||null,textRevision:3,sourceId:r.sourceId||'',ccli:r.ccli||'',alternateSources:r.alternateSources||[]};return s.id
  }
  return {rows,facets,materialize,numberLabel,searchNorm,distance};
