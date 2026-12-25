@@ -7,5 +7,17 @@
   "terms": "https://www.resursecrestine.ro/index.php/termeni-si-conditii",
   "index": null,
   "shards": [],
-  "license": "https://creativecommons.org/licenses/by-nc-sa/3.0/"
+  "license": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+  "packed": {
+    "path": "repertoriu-cantari.json.gz",
+    "sha256": "7d0ea38243fac7fae04fa31a306ad6e845b6d5593ae977892e425c2476df94a3",
+    "count": 25944
+  },
+  "sourceArchive": {
+    "files": 25967,
+    "repaired": 236,
+    "duplicates": 21,
+    "excluded": 2,
+    "sha256": "596bf7cd57bc02514859814b3600ce8d54270df1ba5fbaf6788031376ad72943"
+  }
 }
