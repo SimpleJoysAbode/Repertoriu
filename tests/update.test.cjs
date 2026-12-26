@@ -1,0 +1,28 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const swCode=fs.readFileSync('web/sw.js','utf8'),app=fs.readFileSync('web/app.js','utf8'),update=fs.readFileSync('web/update.js','utf8'),html=fs.readFileSync('web/index.html','utf8');
+assert.doesNotMatch(app,/Închide toate ferestrele aplicației/);
+assert.match(app,/dialog\.open\|\|recording\|\|player\|\|worship/);
+assert.match(app,/restoreUpdateView\(\)/);assert.match(html,/update\.js\?v=\d+"/);
+assert.match(swCode,/await self\.skipWaiting\(\)/);assert.match(swCode,/await self\.clients\.claim\(\)/);
+assert.match(swCode,/Incomplete or mismatched release/);assert.match(update,/updateViaCache:'none'/);
+const storage=new Map(),events=new Map(),ticks=[];let now=10000,reloads=0,safe=true,hidden=false,workerRelease='093';
+const document={currentScript:{src:'https://example.invalid/update.js?v=093'},get hidden(){return hidden},addEventListener(n,f){events.set(n,f)}};
+const sessionStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+function MessageChannel(){this.port1={close(){}};this.port2={reply:v=>this.port1.onmessage?.({data:v})}}
+const sw={controller:{postMessage(m,ports){if(m.type==='REPERTORIU_VERSION')ports[0].reply({release:workerRelease})}},addEventListener(n,f){events.set(n,f)},register:async()=>({update:async()=>{},addEventListener(){}})};
+const sandbox={document,sessionStorage,window:{addEventListener(n,f){events.set(n,f)}},navigator:{serviceWorker:sw,onLine:true},location:{protocol:'https:',reload(){reloads++}},URL,MessageChannel,Date:{now:()=>now},setInterval:(f,ms)=>{ticks.push([f,ms]);return ticks.length},setTimeout:()=>1,clearTimeout(){}};
+vm.runInNewContext(update,sandbox);const U=sandbox.RUpdate;
+assert.equal(U.newer('094','093'),true);assert.equal(U.newer('093','093'),false);assert.equal(U.newer('092','093'),false);
+U.start({canReload:()=>safe,capture:()=>({page:'history',filters:{q:'test'},scroll:123})});
+const attempt=()=>ticks.find(x=>x[1]===1000)[0]();
+now+=3000;events.get('controllerchange')();attempt();assert.equal(reloads,0,'first installation must not reload');
+safe=false;workerRelease='094';events.get('controllerchange')();attempt();assert.equal(reloads,0,'protected activity');
+safe=true;hidden=true;attempt();assert.equal(reloads,0,'suspended windows');
+hidden=false;attempt();assert.equal(reloads,1,'automatic update');
+attempt();assert.equal(reloads,1,'no reload loop');
+assert.equal(U.takeSnapshot(),null,'old shell cannot consume snapshot');
+document.currentScript.src='https://example.invalid/update.js?v=094';vm.runInNewContext(update,sandbox);
+assert.equal(sandbox.RUpdate.takeSnapshot().filters.q,'test');
+assert.equal(sandbox.RUpdate.takeSnapshot(),null,'consume once');
+console.log('PASS automatic update lifecycle and view restoration checks');
