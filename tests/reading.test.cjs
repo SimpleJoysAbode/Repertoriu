@@ -14,7 +14,7 @@ assert.equal(T.repeatPlan(['Text :/'])[0].uncertain,true);
 assert.equal(normalize(T.repeatPlan(['Text de 7 ori'])),'Text de 7 ori');
 assert.equal(normalize(T.repeatPlan(['Înainte /: Text :/ După'])),'Înainte Text După');
 assert.equal(normalize(T.repeatPlan(['/: Text /: Altul :/ :/'])),'Text Altul');
-assert.equal(T.sourceLyrics('ca să aibă toți copii','250065'),'ca să aibă toți copiii');
+assert.equal(T.sourceLyrics('ca să aibă toți copii','250065'),'ca să aibă toți copii');
 assert.equal(T.sourceLyrics('ca să aibă toți copii','not-this-song'),'ca să aibă toți copii');
 assert.equal(T.sentenceTitle('Ce Mare Ești Doamne',true,'306571'),'Ce mare ești Doamne');
 assert.equal(T.sentenceTitle('Amazing Grace',false),'Amazing Grace');

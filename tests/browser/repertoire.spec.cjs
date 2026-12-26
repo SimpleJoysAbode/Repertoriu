@@ -215,9 +215,9 @@ test('compact reading layout has one toolbar and subtle repetition markers',asyn
  await page.getByRole('button',{name:'Mod slujbă',exact:true}).click();
  await expect(page.locator('.worship-toolbar')).toHaveCount(1);
  await expect(page.locator('.worship-toolbar')).toBeVisible();
- await expect(page.locator('.repeat-tag')).toHaveText(['×2','×2']);
- await expect(page.locator('.repeat-single')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
- await expect(page.locator('.repeat-tag').first()).toHaveCSS('display','inline-block');
+ await expect(page.locator('.repeat-literal')).toHaveText(['/:',':/','/:',':/']);
+ expect(await page.locator('.lyricline').allTextContents()).toEqual(['/: Text demonstrativ :/','/: Prima linie','A doua linie :/','Refren de test']);
+ await expect(page.locator('.repeat-tag')).toHaveCount(0);
  await expect(page.locator('.lyrics')).toHaveCSS('text-align','center');
  await expect(page.locator('.worship-toolbar [data-awake]')).toBeVisible();
  await expect(page.getByRole('button',{name:'Ieși din mod slujbă',exact:true})).toBeVisible();

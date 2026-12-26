@@ -71,7 +71,7 @@ globalThis.RLibrary = (function libraryFactory(M){
   if(!s?.source?.catalogId||!r||r.id!==s.source.catalogId||r.sourceExact!==true||typeof r.lyrics!=='string'||!r.lyrics.trim()||r.lyrics.length>200000)return false;
   if(!force&&s.source.textRevision>=4&&s.source.lyricsState!=='unverified')return false;
   const identical=s.lyrics===r.lyrics;
-  const knownLegacy=!force&&globalThis.RText.legacyVariants(r).includes(s.lyrics);
+  const knownLegacy=!force&&s.createdAt===s.updatedAt&&s.source.lyricsState!=='local'&&globalThis.RText.legacyVariants(r).includes(s.lyrics);
   if(force||identical||knownLegacy){s.lyrics=r.lyrics;s.source.lyricsState='original'}
   else s.source.lyricsState='local';
   s.source.textRevision=4;return s.source.lyricsState
