@@ -15,7 +15,7 @@ test('follow highlights a whole stanza, stays still within it and releases micro
  await page.getByRole('button',{name:'Salvează',exact:true}).click();
  await page.getByRole('button',{name:'Mod slujbă',exact:true}).click();
  await expect(page.locator('.current-stanza')).toHaveCount(0);
- await page.getByRole('button',{name:'Pornește urmărirea vocală'}).click();
+ await page.getByRole('button',{name:/Motor vocal: local|Alege motorul vocal/}).click();
  await page.getByRole('button',{name:'Motor browser',exact:true}).click();
  await expect(page.locator('.follow-mic')).toHaveAttribute('data-phase','listening');
  await page.evaluate(()=>window.sayTestWords('in zori lumina blanda rasare peste munte'));

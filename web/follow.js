@@ -86,6 +86,38 @@
    if(count>1)return null
   }return null
  }
+ // Compare token sequences with at most one recognition error. Require
+ // several distinctive exact anchors, and retain all plausible sections.
+ function alignOne(a,b){
+  if(Math.abs(a.length-b.length)>1)return 0;
+  let i=0,j=0,errors=0;const anchors=new Set();
+  while(i<a.length&&j<b.length){
+   if(a[i]===b[j]){if(informative(a[i]))anchors.add(a[i]);i++;j++;continue}
+   if(++errors>1)return 0;
+   if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
+  }
+  errors+=a.length-i+b.length-j;
+  return errors<=1?anchors.size:0
+ }
+ function sectionCandidates(model,transcript){
+  const ts=words(transcript).slice(-18);if(ts.length<3||info(ts)<2)return null;
+  let exact=null;
+  for(let n=Math.min(10,ts.length);n>=3;n--)for(let trim=0;trim<=1;trim++){
+   if(ts.length<n+trim)continue;
+   const part=ts.slice(ts.length-trim-n,ts.length-trim),key=part.join(' '),hits=model.index.get(key);
+   if(hits?.length){const c={hits,key,n,distinct:info(part),exact:true,trim};
+    if(!trim&&n>=5&&(!exact||n>=exact.n))return c;if(!exact)exact=c}
+  }
+  for(let n=Math.min(9,ts.length);n>=5;n--){
+   const part=ts.slice(-n),distinct=info(part);if(distinct<3)continue;
+   const hits=new Map();
+   for(const len of [n,n-1,n+1])for(const w of model.windows.get(len)||[]){
+    const anchors=alignOne(part,w.tokens);if(anchors>=3)hits.set(w.line,Math.max(anchors,hits.get(w.line)||0))
+   }
+   if(hits.size&&(!exact||n>=exact.n)){return {hits:[...hits.keys()],key:part.join(' '),n,distinct,exact:false,trim:0,anchors:Math.max(...hits.values())}}
+  }
+  return exact
+ }
  // A section is the only public position. Match phrases across its line boundaries,
  // but never expose an individual lyric line as the selected reading position.
  function createSections(blocks){
@@ -97,7 +129,7 @@
   function consume(text,{final=false,now=Date.now()}={}){
    const unchanged=kind=>({kind,index:current,changed:false});
    if(now<holdUntil)return unchanged('held');
-   const c=candidates(model,text);
+   const c=sectionCandidates(model,text);
    if(!c){pending=null;return unchanged('unmatched')}
    const hits=[...new Set(c.hits.map(i=>model.lines[i]?.block).filter(Number.isInteger))];
    if(hits.length!==1){pending=null;return unchanged(hits.includes(current)?'matched':'ambiguous')}
@@ -107,7 +139,8 @@
    const confirmed=pending?.index===hit&&pending.key!==c.key&&now-pending.at<12000;
    const strong=c.exact&&!c.trim&&c.n>=5&&c.distinct>=3;
    const moderate=c.exact&&!c.trim&&c.n>=4&&c.distinct>=2;
-   const accept=strong||confirmed&&((c.exact&&c.n>=3)||c.n>=5)||moderate&&final&&(current<0||hit===current+1);
+   const robustFuzzy=!c.exact&&c.n>=6&&c.anchors>=4&&final;
+   const accept=strong||robustFuzzy||confirmed&&((c.exact&&c.n>=3)||c.n>=5)||moderate&&final&&(current<0||hit===current+1);
    if(!accept){pending={index:hit,key:c.key,at:now};return unchanged('candidate')}
    current=hit;pending=null;lastAccepted=c.key;lastAt=now;return {kind:'matched',index:current,changed:true}
   }

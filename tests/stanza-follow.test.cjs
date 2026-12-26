@@ -16,7 +16,13 @@ m.select(2,45000);assert.equal(eat('ridicam glasuri pline de bucurie vesnica',46
 assert.equal(eat('ridicam glasuri pline de bucurie vesnica',50000).index,1);
 const cross=F.createSections(blocks);assert.equal(cross.consume('rasare peste munte pe cararea veche',{final:true,now:10000}).index,0);
 assert.equal(F.resample(new Float32Array(48000).fill(.5),48000).length,16000);
+const omitted=F.createSections(blocks);
+assert.equal(omitted.consume('in zori lumina blanda rasare munte',{final:true,now:10000}).index,0,'one omitted token');
+const inserted=F.createSections(blocks);
+assert.equal(inserted.consume('ridicam glasuri pline de multa bucurie vesnica',{final:true,now:10000}).index,1,'one inserted token');
+const noise=F.createSections(blocks);
+assert.equal(noise.consume('discutie fara vreo legatura cu repertoriul',{final:true,now:10000}).index,-1);
 const app=fs.readFileSync('web/app.js','utf8'),sw=fs.readFileSync('web/sw.js','utf8');
 assert.match(app,/F\.createSections\(blocks\)/);assert.match(app,/if\(r\.changed\)move\(r\.index\)/);assert.match(app,/disposeFollow\(\);status\(\)/);assert.match(app,/followView\?\.stop\(\);releaseWake/);
-assert.match(sw,/voice-worker\.js\?v=097/);assert.match(sw,/voice-capture\.js\?v=097/);
+assert.match(sw,/voice-worker\.js\?v=098/);assert.match(sw,/voice-capture\.js\?v=098/);
 console.log('PASS stanza matching, ambiguity, manual control and integration checks');

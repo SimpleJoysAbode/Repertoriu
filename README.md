@@ -2,7 +2,7 @@
 
 Caiet digital de cântări în limba română. PWA pentru iPhone, iPad, Android și desktop. Proiect personal, fără afiliere corporativă.
 
-**Stare:** versiune 0.2, codul aplicației și configurația backend pregătite. Nu există încă deployment sau proiect Supabase confirmat. Testarea pe dispozitive fizice și verificarea RLS într-un proiect real sunt obligatorii înainte de utilizarea cu date personale.
+**Stare:** versiune 0.9.8, PWA publicată prin GitHub Pages. Sincronizarea privată necesită un proiect Supabase configurat; testarea microfonului pe dispozitive fizice și verificarea RLS rămân necesare.
 
 ## Pornire locală (fără cont, fără cloud)
 Node.js 22+ și Python 3:
@@ -14,7 +14,7 @@ Deschide http://127.0.0.1:8080 pe același calculator. Datele rămân în browse
 
 ## Deployment static direct
 
-Publică directorul `web/` ca site static HTTPS, fără build, la fel ca aplicația Buget zilnic. Pentru GitHub Pages: Settings → Pages → GitHub Actions, apoi workflow-ul `Publish Repertoriu static site`. Pentru Cloudflare Pages: branch `main`, framework `None`, build `exit 0`, output `web`. Datele rămân locale până la configurarea backend-ului. Nu există încă un URL live confirmat.
+Publică directorul `web/` ca site static HTTPS, fără build, la fel ca aplicația Buget zilnic. Pentru GitHub Pages: Settings → Pages → GitHub Actions, apoi workflow-ul `Publish Repertoriu static site`. Pentru Cloudflare Pages: branch `main`, framework `None`, build `exit 0`, output `web`. Datele rămân locale până la configurarea backend-ului. Site public: https://simplejoysabode.github.io/Repertoriu/ .
 
 ## Deployment cu sincronizare cloud
 Urmează [ghidul de instalare](docs/DEPLOYMENT.md). Producția necesită Supabase URL și cheie publică. Build-ul de producție refuză configurarea incompletă.
@@ -49,3 +49,6 @@ Cântări prezintă direct colecția centrală și cântările personale, fără
 Catalogul comun este servit direct din GitHub Pages, cu index automat și versuri încărcate pe segmente. Arhiva originală nu este încă disponibilă pentru importul central; manifestul public este gol. Vezi [ghidul de import și condițiile de licențiere](docs/CATALOG.md). Importul local opțional rămâne disponibil.
 
 Versiunea 0.6 acceptă pachetul comprimat din ramura `catalog-data`. Aplicația îl încarcă automat, verifică hash-ul și permite căutarea în toate versurile. Pachetul trebuie încărcat în acea ramură; nu publica date private.
+
+## Urmărirea strofelor în modul slujbă
+Apasă Microfon pentru a autoriza accesul și a porni automat modelul local (prima utilizare poate necesita descărcarea fișierelor în browser). Nu este necesară instalarea altui program. Motorul browserului se alege explicit din Motor; acesta poate procesa audio prin serviciul furnizorului. Urmărirea selectează numai strofe/refrene, păstrează poziția la ambiguitate și nu modifică versurile. Oprirea, ieșirea din modul slujbă și ascunderea aplicației eliberează microfonul.
