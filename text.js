@@ -28,9 +28,9 @@ globalThis.RText = (function textFactory(){
   }).join('')
  }
  function heading(s){const t=s.trim();let m=t.match(/^\[Strofa\s*[-–]\s*([VCBPTS])(\d*)\.?\]$/i);if(!m)return t;return '['+({V:'Strofa',C:'Refren',B:'Punte',P:'Pre-refren',T:'Final',S:'Secțiune'}[m[1].toUpperCase()])+(m[2]?' '+m[2]:'')+']'}
- function lyrics(s,ro){
-  const v=restore(base(s,ro),ro).replace(/\[\s*:\s*([^\]\n]+?)\s*:\s*\]/g,'/: $1 :/').replace(/^[ \t]*[-–][ \t]*atunci\b/gim,'atunci');let out=[],active=false;
-  for(let l of v.split('\n')){l=l.trimEnd();if(/^\s*\[[^\]]+\]\s*$/.test(l)){const h=heading(l),bad=h.match(/^\[Strofa\s*[-–]\s*(.+)\]$/i);if(bad){out.push(restore(bad[1],ro).replace(/\bviată\b/gi,w=>caseLike(w,'viață')));active=true;continue}out.push(h);active=false;continue}
+ function legacyLyrics(s,ro,advanced=true){
+  const restored=restore(base(s,ro),ro);const v=advanced?restored.replace(/\[\s*:\s*([^\]\n]+?)\s*:\s*\]/g,'/: $1 :/').replace(/^[ \t]*[-–][ \t]*atunci\b/gim,'atunci'):restored;let out=[],active=false;
+  for(let l of v.split('\n')){l=l.trimEnd();if(/^\s*\[[^\]]+\]\s*$/.test(l)){const h=heading(l),bad=h.match(/^\[Strofa\s*[-–]\s*(.+)\]$/i);if(advanced&&bad){out.push(restore(bad[1],ro).replace(/\bviată\b/gi,w=>caseLike(w,'viață')));active=true;continue}out.push(h);active=false;continue}
    const r=l.match(/^\s*(?:R\s*[:.]|Refren\s*:)\s*(.*)$/i);if(r){if(!active&&/^\[Strofa[^\]]*\]$/.test(out.at(-1)||''))out.pop();if(out.length&&out.at(-1)!=='')out.push('');out.push('[Refren]');if(r[1])out.push(r[1]);active=!!r[1];continue}
    out.push(l);if(l.trim())active=true
   }
@@ -39,9 +39,9 @@ globalThis.RText = (function textFactory(){
  const prefixIds=new Set('157106 151840 156915 151841 156989 151842 156985 151845 156910 152064 156911 152066 156912 152067 156913 152068 152069 152077 152071 152078'.split(' '));
  function stripNumber(s,sourceId=''){let t=String(s??'').trim();if(prefixIds.has(String(sourceId)))t=t.replace(/^\d{1,4}(?:[.)\-:]|\s)+\s*/,'');else t=t.replace(/^0\d{1,3}(?:[.)\-:]|\s)+\s*/,'').replace(/^\d{1,4}[.)\-:]\s+(?=\p{L})/u,'');return t.trim()||String(s??'').trim()}
  function isPlaceholderTitle(s){const t=String(s??'').trim();return !/[\p{L}\p{N}]/u.test(t)||/^\[?\s*(?:unnamed|untitled|null|undefined|none|n\/a)\s*\]?$/i.test(t)}
- function recoverTitle(r){const ro=romanian(String(r.title??'')+'\n'+String(r.lyrics??''));for(const raw of lyrics(r.lyrics,ro).split('\n')){
+ function recoverTitle(r){const ro=romanian(String(r.title??'')+'\n'+String(r.lyrics??''));for(const raw of String(r.lyrics??'').split('\n')){
    if(/^\s*\[[^\]]+\]\s*$/.test(raw))continue;
-   const candidate=raw.replace(/\{[^}]*\}/g,'').replace(/^\s*(?:\/:|⟲)\s*/,'').replace(/:\//g,'').replace(/\s*[×x]\s*\d+\s*$/i,'').replace(/\s+/g,' ').replace(/[,;:]+\s*$/,'').trim();
+   const candidate=restore(base(raw,ro),ro).replace(/\{[^}]*\}/g,'').replace(/^\s*(?:\/:|⟲)\s*/,'').replace(/:\//g,'').replace(/\s*[×x]\s*\d+\s*$/i,'').replace(/\s+/g,' ').replace(/[,;:]+\s*$/,'').trim();
    if(/\p{L}/u.test(candidate)&&!isPlaceholderTitle(candidate))return candidate.slice(0,400)
   }
   return 'Cântare fără titlu'
@@ -50,7 +50,7 @@ globalThis.RText = (function textFactory(){
  function songTitle(s){if(!s)return '';return s.source?.catalogId?(isPlaceholderTitle(s.title)?recoverTitle(s):s.createdAt!==s.updatedAt?s.title:sentenceTitle(stripNumber(s.title,s.source.sourceId),romanian(s.title+'\n'+String(s.lyrics||'').slice(0,1800)),String(s.source.sourceId||''))):s.title}
  function cleanRecord(r){const ro=romanian(r.title+'\n'+r.lyrics);const optional=x=>/^(?:null|undefined|none|n\/a|-)$/i.test(String(x??'').trim())?'':String(x??'').trim();
   const title=cleanTitle(r,ro);
-  return {...r,title,author:base(optional(r.author),ro).replace(/\s+/g,' ').trim(),key:optional(r.key),number:optional(r.number),categories:(r.categories||[]).map(optional).filter(Boolean),lyrics:sourceLyrics(lyrics(r.lyrics,ro),r.sourceId)}
+  return {...r,originalTitle:r.originalTitle??r.title,title,author:base(optional(r.author),ro).replace(/\s+/g,' ').trim(),key:optional(r.key),number:optional(r.number),categories:(r.categories||[]).map(optional).filter(Boolean),lyrics:r.lyrics}
  }
  function repeatDisplay(lines,label=''){const text=lines.join('\n'),matches=[...text.matchAll(/\/:([\s\S]*?):\/(?:[ \t]*(?:[x×][ \t]*(\d+)|(\d+)[ \t]*(?:x|ori)|\((\d+)\)))?/gi)];if(!matches.length)return {lines,count:null};let full=matches.length===1&&text.slice(0,matches[0].index).trim()===''&&text.slice(matches[0].index+matches[0][0].length).trim()===''&&!matches[0][1].includes('/:');if(full){const m=matches[0],count=Number(m[2]||m[3]||m[4]||2);if(count>=2&&count<=100&&m[1].trim())return {lines:m[1].trim().split('\n'),count:/[×x]\s*\d+/i.test(label)?null:count}}let out=text;for(const m of matches.reverse()){if(m[1].includes('/:')||!m[1].trim())continue;const count=Number(m[2]||m[3]||m[4]||2);if(count<2||count>100)continue;out=out.slice(0,m.index)+'⟲ '+m[1].trim()+' ×'+count+out.slice(m.index+m[0].length)}return {lines:out.split('\n'),count:null}}
 
@@ -63,8 +63,8 @@ globalThis.RText = (function textFactory(){
   const common=new Set('a ai al ale am an ani ar asta atât atâta au avea avem azi aici acolo adânc ajutor adevăr adevărul apă aproape atotputernic bun bună bucurie cale cânt cântare cântări cer cerul ceri ce ceva cea cel cele cei care cât când câte către căci chiar cine copiii copii copil cred credință cruce cu cum da dar de din dă dacă după drag dragă dor dulce e el ea ești este eu față fără fi fie fost frumos har ia iar ieri iubire iubesc iubirea inimă inima în într înalt la larg le lor lume lumea lucru mare mari mă mai mea meu mi mine mult multă multe ne nici noi nor nou nouă nu o ori pace pâine pas peste pe pentru prin până poate poți pregătit prima refren rău rămas ridică rugăciune să se sfânt sfântă singur singură spre sub sunt suntem sus și te timp toată toate tot toți tu un una unde vă vechi veci veșnic viață vieții viu voie voi vrei zi zile'.split(' '));
   let n=0;return head.replace(/\p{L}+/gu,w=>{n++;return n>1&&common.has(w.toLocaleLowerCase('ro'))?w.toLocaleLowerCase('ro'):w})+rest.join('')
  }
- function sourceLyrics(raw,sourceId){
-  // Verified against the author's poem, preserving this song's arrangement and repeat instructions.
+ function legacySourceLyrics(raw,sourceId){
+  // Historic 0.9 transformations. Never used for new or displayed lyrics.
   let s=String(raw??'');
   if(String(sourceId)==='250065'){
    s=s.replace(/\bto[țţ]i copii\b/g,m=>m.slice(0,-5)+'copiii')
@@ -77,6 +77,20 @@ globalThis.RText = (function textFactory(){
     .replace(/(mieii-n zori, pl[ăa]p[âa]nzii)(?=\s*\n)/g,'$1,');
   }
   return s
+ }
+ // Source lyrics are immutable unless explicitly edited by the user.
+ function lyrics(s){return String(s??'')}
+ function sourceLyrics(s){return String(s??'')}
+ function legacyVariants(r){
+  const original=String(r.lyrics??''),variants=new Set([original]);
+  const languages=new Set([romanian(String(r.originalTitle??r.title??'')+'\n'+original),romanian(String(r.title??'')+'\n'+original)]);
+  for(const ro of languages){
+   const old=legacyLyrics(original,ro,false),later=legacyLyrics(original,ro,true);
+   variants.add(old);variants.add(later);
+   const corrected=legacySourceLyrics(later,r.sourceId);variants.add(corrected);
+   if(String(r.sourceId)==='250065')variants.add(corrected.replace(/^cum I-ardeau/gm,'cum i-ardeau'));
+  }
+  return [...variants]
  }
  function repeatPlan(lines,label=''){
   // Parse a repeat as a group rather than inserting symbols into a lyric line.
@@ -132,5 +146,5 @@ globalThis.RText = (function textFactory(){
 
  function displayTitle(s){return String(s??'').trim().replace(/^\s*0\d[.\s]+/,'').replace(/^[\s"'„“”’‘`]+/,'')}
  function searchText(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim()}
- return {base,restore,romanian,lyrics,cleanRecord,cleanTitle,stripNumber,isPlaceholderTitle,recoverTitle,songTitle,repeatDisplay,repeatPlan,sentenceTitle,sourceLyrics,displayTitle,searchText}
+ return {base,restore,romanian,lyrics,cleanRecord,cleanTitle,stripNumber,isPlaceholderTitle,recoverTitle,songTitle,repeatDisplay,repeatPlan,sentenceTitle,sourceLyrics,legacyVariants,displayTitle,searchText}
 })();

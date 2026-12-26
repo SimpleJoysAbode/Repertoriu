@@ -64,8 +64,17 @@ globalThis.RLibrary = (function libraryFactory(M){
   if(!r||!r.id||!r.lyrics)throw Error('Cântarea nu este disponibilă.');const known=d.songs.find(s=>sourceId(s)===r.id);if(known)return known.id;
   const exact=d.songs.find(s=>!sourceId(s)&&norm(s.title)===norm(r.title)&&s.lyrics.trim().normalize('NFC')===r.lyrics.trim().normalize('NFC'));
   const title=globalThis.RText?.isPlaceholderTitle(r.title)?globalThis.RText.cleanTitle(r):r.title;
-  const s=exact||M.newSong(d,{title,key:r.key,lyrics:r.lyrics,categories:r.categories.join(', '),notes:''});
-  s.source={catalogId:r.id,collection:'Resurse Creștine – OpenSong',url:source,author:r.author||'',copyright:r.copyright||'',presentation:r.presentation||'',originalNumber:r.number||'',catalogNumber:r.catalogNumber||null,textRevision:3,sourceId:r.sourceId||'',ccli:r.ccli||'',alternateSources:r.alternateSources||[]};return s.id
+  const s=exact||M.newSong(d,{title,key:r.key,lyrics:r.lyrics,categories:r.categories.join(', '),notes:''});if(!exact)s.lyrics=r.lyrics;
+  s.source={catalogId:r.id,collection:'Resurse Creștine – OpenSong',url:source,author:r.author||'',copyright:r.copyright||'',presentation:r.presentation||'',originalNumber:r.number||'',catalogNumber:r.catalogNumber||null,textRevision:r.sourceExact===true?4:0,lyricsState:r.sourceExact===true?(s.lyrics===r.lyrics?'original':'local'):'unverified',sourceId:r.sourceId||'',ccli:r.ccli||'',alternateSources:r.alternateSources||[]};return s.id
  }
- return {rows,facets,materialize,numberLabel,searchNorm,distance};
+ function reconcileOriginal(s,r,force=false){
+  if(!s?.source?.catalogId||!r||r.id!==s.source.catalogId||r.sourceExact!==true||typeof r.lyrics!=='string'||!r.lyrics.trim()||r.lyrics.length>200000)return false;
+  if(!force&&s.source.textRevision>=4&&s.source.lyricsState!=='unverified')return false;
+  const identical=s.lyrics===r.lyrics;
+  const knownLegacy=!force&&s.createdAt===s.updatedAt&&s.source.lyricsState!=='local'&&globalThis.RText.legacyVariants(r).includes(s.lyrics);
+  if(force||identical||knownLegacy){s.lyrics=r.lyrics;s.source.lyricsState='original'}
+  else s.source.lyricsState='local';
+  s.source.textRevision=4;return s.source.lyricsState
+ }
+ return {rows,facets,materialize,reconcileOriginal,numberLabel,searchNorm,distance};
 })(globalThis.RModel);
