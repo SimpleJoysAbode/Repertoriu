@@ -193,6 +193,7 @@ test('search filters survive song and tab navigation',async({page})=>{
  await page.locator('#nav').getByRole('button',{name:'Cântări',exact:true}).click();
  await expect(q).toHaveValue('cantare de test');
  await expect(page.locator('.row-title')).toContainText('Cântare de test');
+ await page.getByRole('button',{name:'Filtre',exact:true}).click();
  await page.getByRole('button',{name:'Categorie: Toate categoriile',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible();
  await page.getByRole('dialog').getByRole('button',{name:'Toate categoriile',exact:true}).click();
@@ -204,4 +205,25 @@ test('wake button toggles, including unsupported screen lock',async({page})=>{
  const b=page.locator('.lyrics-tools [data-awake]');
  await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await expect(b).toHaveAttribute('data-locked','false');
  await b.click();await expect(b).toHaveAttribute('aria-pressed','false');
+});
+
+test('compact reading layout has one toolbar and subtle repetition markers',async({page})=>{
+ await page.goto('/');await addSong(page);
+ await page.getByRole('button',{name:'Editează',exact:true}).click();
+ await page.locator('textarea[name=lyrics]').fill('[Strofa 1]\n/: Text demonstrativ :/\n/: Prima linie\nA doua linie :/\n\n[Refren]\nRefren de test');
+ await page.getByRole('button',{name:'Salvează',exact:true}).click();
+ await page.getByRole('button',{name:'Mod slujbă',exact:true}).click();
+ await expect(page.locator('.worship-toolbar')).toHaveCount(1);
+ await expect(page.locator('.worship-toolbar')).toBeVisible();
+ await expect(page.locator('.repeat-tag')).toHaveText(['×2','×2']);
+ await expect(page.locator('.repeat-single')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(page.locator('.repeat-tag').first()).toHaveCSS('display','inline-block');
+ await expect(page.locator('.lyrics')).toHaveCSS('text-align','center');
+ await expect(page.locator('.worship-toolbar [data-awake]')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Ieși din mod slujbă',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Ieși din mod slujbă',exact:true}).click();
+ await page.getByRole('button',{name:'Înapoi',exact:true}).click();
+ await expect(page.locator('#library-filter-panel')).toBeHidden();
+ await page.getByRole('button',{name:'Filtre',exact:true}).click();
+ await expect(page.locator('#library-filter-panel')).toBeVisible();
 });

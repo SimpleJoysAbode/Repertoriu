@@ -176,3 +176,6 @@ body.worship #toast{bottom:calc(14px + var(--safe-bottom))}
  body.worship .worship-toolbar .awake-control[aria-pressed=true][data-locked=false]{color:var(--error)}
 }
 main>.stack,main>.split,main>.tablet-widget{animation:none}
+
+/* Preserve a single compact worship toolbar on narrow phones. */
+@media(max-width:350px){body.worship .worship-toolbar .font-group>.muted{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body.worship .worship-toolbar{gap:3px;padding-inline:5px}}
