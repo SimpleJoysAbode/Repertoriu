@@ -17,11 +17,12 @@
   for(const pack of packs.filter(Boolean)){Object.assign(sources,pack.sources);for(const r of pack.records){const k=norm(label(r));if(seen.has(k))continue;seen.add(k);records.push(r)}}
   records.sort((a,b)=>collator.compare(a.county,b.county)||collator.compare(a.locality,b.locality)||collator.compare(a.name,b.name));return {schema:1,complete:false,records,sources}
  }
- function search(pack,q,county='',limit=30){const words=norm(q).split(' ').filter(Boolean),c=norm(county),out=[];
-  for(const r of pack?.records||[]){if(c&&norm(r.county)!==c)continue;const hay=norm(label(r));if(!words.every(w=>hay.includes(w)))continue;const score=!words.length?0:norm(r.name)===norm(q)?0:norm(r.locality)===norm(q)?1:hay.includes(norm(q))?2:3;out.push({r,score})}
+ function localities(pack,county){const c=norm(county),byName=new Map();if(!c)return [];for(const r of pack?.records||[]){if(norm(r.county)!==c||!r.locality)continue;const k=norm(r.locality);if(!byName.has(k))byName.set(k,r.locality)}return [...byName.values()].sort(collator.compare)}
+ function search(pack,q,county='',limit=30,locality=''){const query=norm(q),words=query.split(' ').filter(Boolean),c=norm(county),l=norm(locality),out=[];
+  for(const r of pack?.records||[]){if(c&&norm(r.county)!==c||l&&norm(r.locality)!==l)continue;const hay=norm(label(r));if(!words.every(w=>hay.includes(w)))continue;const score=!words.length?0:norm(r.name)===query?0:norm(r.locality)===query?1:hay.includes(query)?2:3;out.push({r,score})}
   out.sort((a,b)=>a.score-b.score||collator.compare(a.r.locality,b.r.locality)||collator.compare(a.r.name,b.r.name));return {count:out.length,rows:out.slice(0,limit).map(x=>x.r)}
  }
- const revision=globalThis.document?.currentScript?new URL(document.currentScript.src).searchParams.get('v'):'098';
+ const revision=globalThis.document?.currentScript?new URL(document.currentScript.src).searchParams.get('v'):'099';
  let seed=null,seedPromise=null,remote=null,remotePromise=null;
  const remoteUrl='https://raw.githubusercontent.com/SimpleJoysAbode/Repertoriu/church-data/churches.json',cacheName='repertoriu-church-directory-v1';
  async function readResponse(response){if(!response?.ok)throw Error('Director indisponibil');const t=await response.text();if(t.length>8000000)throw Error('Director prea mare');return validate(JSON.parse(t))}
@@ -33,5 +34,5 @@
    catch{try{if(cache){const r=await cache.match(remoteUrl);if(r){remote=await readResponse(r);return remote}}}catch{}return null}
   })().finally(()=>{remotePromise=null});return remotePromise
  }
- globalThis.RChurches={norm,counties,canonicalCounty,label,validate,merge,search,loadSeed,loadRemote};
+ globalThis.RChurches={norm,counties,canonicalCounty,label,validate,merge,search,localities,loadSeed,loadRemote};
 })();
