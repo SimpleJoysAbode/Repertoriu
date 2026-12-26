@@ -1,0 +1,40 @@
+name: Import national church candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/import_churches.py
+      - .github/workflows/church-directory.yml
+permissions:
+  contents: write
+concurrency:
+  group: church-directory
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test parser
+        run: python3 -m unittest discover -s tests -p 'church_import_test.py'
+      - name: Import national public legal-entity data
+        run: python3 scripts/import_churches.py --fetch --output /tmp/churches.json
+      - name: Publish directory independently
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin church-data >/dev/null; then
+            git fetch origin church-data
+            git switch -C church-data FETCH_HEAD
+          else
+            git switch --orphan church-data
+          fi
+          cp /tmp/churches.json churches.json
+          git add churches.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh public fiscal church candidates"
+          git push origin HEAD:refs/heads/church-data

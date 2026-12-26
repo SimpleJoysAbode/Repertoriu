@@ -356,7 +356,7 @@ function churchLocationField(value=''){
   if(!pack){info.textContent=loading?'Se încarcă directorul…':'Directorul nu este disponibil momentan. Poți introduce locația manual.';return}
   const result=R.search(pack,q,countyValue,limit);info.textContent=result.count.toLocaleString('ro-RO')+' rezultate din '+pack.records.length.toLocaleString('ro-RO')+' înregistrări · director incomplet'+(!remoteChecked?' · se verifică sursele naționale…':'');
   if(result.rows.length)rows.append(node('div','church-group-label','Biserici și filiale'));
-  for(const r of result.rows){const b=btn('',()=>choose(R.label(r)),'church-choice');b.replaceChildren(node('span','grow',node('strong','',r.name),muted([r.locality,r.county].filter(Boolean).join(' · '))),icon('next'));b.title=pack.sources[r.source]?.label||'Sursă publică';rows.append(b)}
+  for(const r of result.rows){const b=btn('',()=>choose(R.label(r)),'church-choice');b.replaceChildren(node('span','grow',node('strong','',r.name),muted([r.locality,r.county].filter(Boolean).join(' · '))),icon('next'));b.title=pack.sources[r.source]?.label||'Sursă publică';if(r.source==='mf')b.querySelector('.grow').append(muted('Registru fiscal · afiliere neconfirmată'));rows.append(b)}
   if(!result.count)rows.append(empty('Nu am găsit biserica. Poți folosi denumirea introdusă.'));
   if(result.count>limit)rows.append(btn('Mai multe rezultate',()=>{limit+=30;draw()},'small'));
   if(q)rows.append(btn('Folosește locația introdusă',()=>choose(q),'small ghost'));
