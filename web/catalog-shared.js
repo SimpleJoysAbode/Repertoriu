@@ -140,7 +140,7 @@ globalThis.RSharedCatalog = (function sharedFactory(){
   const expected=rows.filter(r=>r.shard===i);
   const promise=asset(m.shards[i],MAX_CHUNK,a=>validateChunk(a,expected)).finally(()=>chunkLoads.delete(key));chunkLoads.set(key,promise);return promise;
  }
- async function get(id){if(packedClient)return packedClient.call('get',{songId:id});if(packedRecords){const r=packedRecords.get(id);return r?{...globalThis.RText.cleanRecord(r),title:globalThis.RText.isPlaceholderTitle(lookup.get(id)?.title)?globalThis.RText.cleanTitle(r):lookup.get(id).title}:undefined;}const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);return p.data.find(x=>x.id===id)}
+ async function get(id){if(packedClient)return packedClient.call('get',{songId:id});if(packedRecords){const r=packedRecords.get(id);return r?{...globalThis.RText.cleanRecord(r),sourceExact:true,title:globalThis.RText.isPlaceholderTitle(lookup.get(id)?.title)?globalThis.RText.cleanTitle(r):lookup.get(id).title}:undefined;}const r=lookup.get(id);if(!r)return undefined;const p=await part(r.shard);const record=p.data.find(x=>x.id===id);return record?{...record,sourceExact:true}:undefined}
  async function prefetch(onProgress=()=>{},cancelled=()=>false){
   if(!manifest?.count)await load();if(!manifest?.count)err('Catalogul central nu este publicat.');
   if(packedRecords||packedClient){onProgress({done:1,saved:packedSaved?1:0,total:1});return {done:1,saved:packedSaved?1:0,total:1}}

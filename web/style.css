@@ -219,3 +219,6 @@ body.worship .worship-toolbar .worship-exit{color:var(--text)}
  body.worship .worship-toolbar .worship-exit{width:auto;min-width:44px;padding:7px 8px}
  body.worship .worship-toolbar .worship-exit>span{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
 }
+
+/* Preserve source repetition symbols, using typography only. */
+.repeat-literal{font-size:.73em;font-weight:500;color:var(--secondary);white-space:pre;vertical-align:baseline}.lyricline{white-space:pre-wrap;overflow-wrap:anywhere}

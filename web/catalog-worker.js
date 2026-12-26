@@ -33,6 +33,6 @@
   save(index,raw).then(ok=>{if(ok){raw=null;postMessage({type:'saved'})}}).catch(()=>{});
   return {rows,cached,prepared:false}
  }
- async function song(id){const i=lookup.get(id);if(i===undefined)return undefined;let r=raw?.[i];if(!r){const chunk=Math.floor(i/SIZE);let values=lastChunk?.chunk===chunk?lastChunk.values:await read(version+':'+chunk);lastChunk={chunk,values};r=values?.[i%SIZE]}if(!r||r.id!==id)throw Error('Copia locală este incompletă. Reîncarcă biblioteca.');const fixed=T.cleanRecord(r);return {...fixed,title:T.isPlaceholderTitle(rows[i].title)?fixed.title:rows[i].title,catalogNumber:i+1}}
+ async function song(id){const i=lookup.get(id);if(i===undefined)return undefined;let r=raw?.[i];if(!r){const chunk=Math.floor(i/SIZE);let values=lastChunk?.chunk===chunk?lastChunk.values:await read(version+':'+chunk);lastChunk={chunk,values};r=values?.[i%SIZE]}if(!r||r.id!==id)throw Error('Copia locală este incompletă. Reîncarcă biblioteca.');const fixed=T.cleanRecord(r);return {...fixed,sourceExact:true,title:T.isPlaceholderTitle(rows[i].title)?fixed.title:rows[i].title,catalogNumber:i+1}}
  self.onmessage=async e=>{const {id,action,desc,remote,songId}=e.data;try{let result;if(action==='open'){if(!opening)opening=open(desc,remote).finally(()=>{opening=null});result=await opening}else if(action==='get'){if(opening)await opening;result=await song(songId)}else throw Error('Acțiune necunoscută');postMessage({id,result})}catch(e){postMessage({id,error:e.message||String(e)})}};
 })();

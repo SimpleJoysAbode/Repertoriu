@@ -69,7 +69,7 @@ function parseXML(text,name=''){
  const field=n=>[...root.children].find(x=>x.localName.toLowerCase()===n)?.textContent?.trim()||'';
  const title=(field('title')||name.split(/[\\/]/).pop().replace(/\.xml$/i,'')).trim().slice(0,400),raw=field('lyrics'),lyrics=convertLyrics(raw);
  if(!title||!lyrics||lyrics.length>200000)return null;
- const record={title,lyrics,key:field('key').slice(0,100),author:field('author').slice(0,1000),copyright:field('copyright').slice(0,2000),presentation:field('presentation').slice(0,1000),number:field('hymn_number').slice(0,100),ccli:field('ccli').slice(0,100),categories:unique((field('theme')+';'+field('alttheme')).split(/[;\n,|]/).map(s=>s.trim().slice(0,100))).slice(0,40),filename:name.slice(-500)};return globalThis.RText?globalThis.RText.cleanRecord(record):record
+ const record={title,lyrics,key:field('key').slice(0,100),author:field('author').slice(0,1000),copyright:field('copyright').slice(0,2000),presentation:field('presentation').slice(0,1000),number:field('hymn_number').slice(0,100),ccli:field('ccli').slice(0,100),categories:unique((field('theme')+';'+field('alttheme')).split(/[;\n,|]/).map(s=>s.trim().slice(0,100))).slice(0,40),filename:name.slice(-500)};return {...(globalThis.RText?globalThis.RText.cleanRecord(record):record),sourceExact:true}
 }
 async function identify(record){const b=new TextEncoder().encode(normalized(record.title)+'\0'+record.lyrics.trim().normalize('NFC'));const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',b));return Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')}
 let conn;
