@@ -229,7 +229,7 @@ function library(){
  const pickers=[filterPicker(cat,'Categorie'),filterPicker(order,'Sortare'),filterPicker(key,'Gamă'),filterPicker(listMode,'Tip listă')];
  const filterPanel=node('div','filters filter-panel',pickers[0].root,pickers[2].root,pickers[3].root);filterPanel.id='library-filter-panel';filterPanel.hidden=!filtersExpanded;
  const filterToggle=btn('Filtre',()=>{filtersExpanded=!filtersExpanded;filterPanel.hidden=!filtersExpanded;filterToggle.setAttribute('aria-expanded',String(filtersExpanded))},'small filter-toggle','settings');filterToggle.setAttribute('aria-expanded',String(filtersExpanded));filterToggle.setAttribute('aria-controls',filterPanel.id);
- const retry=btn('Reîncearcă încărcarea',async()=>{retry.disabled=true;await loadLibraryIndex(true);render()},'small');const count=node('div','count'),rows=surface(),availability=muted(''),clearFilters=btn('Resetează',()=>{flushActivitySearch();Object.assign(filters,{q:'',searchScope:'all',category:'',key:'',sort:'az',favorite:false,learn:false,archived:false});libraryPage=0;libraryScroll=0;render()},'ghost small');
+ const retry=btn('Reîncearcă încărcarea',async()=>{retry.disabled=true;await loadLibraryIndex(true);render()},'small');const count=node('div','count'),rows=surface(),availability=muted(''),clearFilters=btn('Resetează',()=>{flushActivitySearch();lastSearchSignature='';Object.assign(filters,{q:'',searchScope:'all',category:'',key:'',sort:'az',favorite:false,learn:false,archived:false});libraryPage=0;libraryScroll=0;render()},'ghost small');
  const prev=btn('Anterior',()=>{libraryPage--;refresh();list.scrollIntoView({block:'start'})},'small','back'),next=btn('Următor',()=>{libraryPage++;refresh();list.scrollIntoView({block:'start'})},'small','next'),position=muted(''),paging=bar(prev,position,next);paging.classList.add('between');
  function fillFacets(){
   const {categories,keys}=globalThis.RLibrary.facets(state.data,libraryIndex||[],defaultCats);
@@ -356,7 +356,7 @@ function churchLocationField(value=''){
   if(!pack){info.textContent=loading?'Se încarcă directorul…':'Directorul nu este disponibil momentan. Poți introduce locația manual.';return}
   const result=R.search(pack,q,countyValue,limit);info.textContent=result.count.toLocaleString('ro-RO')+' rezultate din '+pack.records.length.toLocaleString('ro-RO')+' înregistrări · director incomplet'+(!remoteChecked?' · se verifică sursele naționale…':'');
   if(result.rows.length)rows.append(node('div','church-group-label','Biserici și filiale'));
-  for(const r of result.rows){const b=btn('',()=>choose(R.label(r)),'church-choice');b.replaceChildren(node('span','grow',node('strong','',r.name),muted([r.locality,r.county].filter(Boolean).join(' · '))),icon('next'));b.title=pack.sources[r.source]?.label||'Sursă publică';if(r.source==='mf')b.querySelector('.grow').append(muted('Registru fiscal · afiliere neconfirmată'));rows.append(b)}
+  for(const r of result.rows){const b=btn('',()=>choose(R.label(r)),'church-choice');b.replaceChildren(node('span','grow',node('strong','',r.name),muted([r.locality,r.county].filter(Boolean).join(' · '))),icon('next'));b.title=pack.sources[r.source]?.label||'Sursă publică';if(r.source==='mf')b.querySelector('.grow').append(muted('Registru fiscal · afiliere neconfirmată'));else if(!pack.sources[r.source]?.official)b.querySelector('.grow').append(muted('Director public · afiliere neconfirmată'));rows.append(b)}
   if(!result.count)rows.append(empty('Nu am găsit biserica. Poți folosi denumirea introdusă.'));
   if(result.count>limit)rows.append(btn('Mai multe rezultate',()=>{limit+=30;draw()},'small'));
   if(q)rows.append(btn('Folosește locația introdusă',()=>choose(q),'small ghost'));
@@ -390,7 +390,7 @@ function performanceHistory(){
 
 function queueActivitySearch(){
  clearTimeout(activitySearchTimer);activitySearchTimer=null;
- if(!initialized||!scope||page!=='songs'||!filters.q.trim())return;
+ if(!initialized||!scope||page!=='songs')return;if(filters.q.trim().length<2){lastSearchSignature='';return}
  activitySearchTimer=setTimeout(()=>flushActivitySearch(),750)
 }
 function flushActivitySearch(){
@@ -418,7 +418,7 @@ function activityPanel(kind){
  for(const entry of entries.slice(activityPage*30,(activityPage+1)*30)){
   const isSearch=kind==='search',s=isSearch?null:song(entry.id);
   const title=isSearch?entry.filters.q:s?globalThis.RText.songTitle(s):entry.title;
-  const summary=[activityTime(entry.at),entry.count>1?entry.count+' accesări':'',isSearch?({title:'Titlu',lyrics:'Versuri',author:'Autor'}[entry.filters.searchScope]||''):entry.query?'Căutare: '+entry.query:''].filter(Boolean).join(' · ');
+  const summary=[activityTime(entry.at),entry.count>1?entry.count+(isSearch?' căutări':' accesări'):'',isSearch?({title:'Titlu',lyrics:'Versuri',author:'Autor'}[entry.filters.searchScope]||''):entry.query?'Căutare: '+entry.query:''].filter(Boolean).join(' · ');
   const b=btn('',()=>isSearch?resumeSearch(entry.filters):openSong(entry.id),'row activity-row');
   b.replaceChildren(icon(isSearch?'search':'songs'),node('span','grow',node('span','row-title',title),node('span','row-sub',summary)),icon('next'));b.disabled=!isSearch&&!s;rows.append(b)
  }

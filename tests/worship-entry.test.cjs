@@ -8,7 +8,7 @@ assert.match(app,/songOpeningOptions\(\),label/);
 assert.match(app,/if\(open&&target\)\{[^}]*worship=prefs\.openInWorship/);
 const code=app.slice(app.indexOf('function openSong('),app.indexOf('function closeDetail('));
 const p={id:'p',items:[{id:'i',songId:'s'}]};
-const sandbox={prefs:{openInWorship:false},page:'history',selected:null,tab:'audio',programContext:null,worship:false,canNavigate:()=>true,song:id=>id==='s'?{id}:undefined,rememberLibraryScroll(){},catalogUI:{reset(){}},stopAudio(){},render(){},updateWake(){},window:{scrollTo(){}}};
+const sandbox={prefs:{openInWorship:false},page:'history',selected:null,tab:'audio',programContext:null,worship:false,canNavigate:()=>true,song:id=>id==='s'?{id}:undefined,rememberLibraryScroll(){},catalogUI:{reset(){}},stopAudio(){},recordSongVisit(){},render(){},updateWake(){},window:{scrollTo(){}}};
 vm.runInNewContext(code,sandbox);
 sandbox.openSong('s');assert.equal(sandbox.worship,false);assert.equal(sandbox.selected,'s');assert.equal(sandbox.tab,'lyrics');
 sandbox.prefs.openInWorship=true;sandbox.openSong('s',{programId:p.id,itemId:p.items[0].id});assert.equal(sandbox.worship,true);assert.equal(sandbox.programContext.itemId,'i');
