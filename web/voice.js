@@ -20,9 +20,9 @@
   function destroyModel(){worker?.terminate();worker=null;ready=false}
   function stop(message='Microfon oprit'){
    const preparing=phase==='preparing',runningLocal=mode==='local'&&phase==='listening';
-   cleanupAudio();if(preparing||runningLocal&&inflight)destroyModel();
+   const decoding=inflight;cleanupAudio();if(preparing||decoding)destroyModel();
    // Cancel any in-flight transcription rather than let stale audio move a line.
-   if(runningLocal&&worker){destroyModel()}
+   if(runningLocal&&decoding&&worker){destroyModel()}
    say(ready?'ready':'idle',message)
   }
   function fail(message){cleanupAudio();destroyModel();say('error',message)}
@@ -31,7 +31,7 @@
    if(closed||phase==='preparing'||phase==='starting'||phase==='listening')return;
    if(!supported().local){say('error','Modelul local nu este disponibil pe acest dispozitiv.');return}
    if(ready){say('ready','Model pregătit. Pornește microfonul.');return}
-   mode='local';say('preparing','Se descarcă modelul local…');const w=new Worker(asset('voice-worker.js'),{type:'module'});worker=w;
+   mode='local';say('preparing','Se descarcă modelul local…');let w;try{w=new Worker(asset('voice-worker.js'),{type:'module'})}catch(e){fail(errorText(e));return}worker=w;
    deadline=setTimeout(()=>{if(worker===w&&!ready)fail('Pregătirea modelului a durat prea mult. Verifică internetul și încearcă din nou.')},180000);
    w.onerror=()=>{if(worker===w)fail('Modelul local nu a putut fi încărcat în acest browser.')};
    w.onmessage=e=>{

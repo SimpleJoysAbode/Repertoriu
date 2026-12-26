@@ -233,3 +233,25 @@ body.worship .worship-toolbar .worship-exit{color:var(--text)}
 .church-choice{width:100%;min-height:48px;text-align:left;justify-content:space-between;gap:8px;font-size:14px;padding:8px 10px}
 .church-choice .grow{min-width:0;display:grid;gap:3px}.church-choice strong{font-weight:600;line-height:1.2}.church-choice .muted{font-size:12px;text-align:left}.church-choice>.icon{flex-shrink:0}
 .church-group-label{font-size:11px;font-weight:600;color:var(--secondary);padding:5px 2px;letter-spacing:.02em}
+
+/* 0.9.7: stanza-level live following, independent of the original lyric text. */
+body.worship .worship-toolbar{flex-wrap:wrap}
+.stanza-follow{flex:1 0 100%;min-width:0;max-width:960px;display:grid;gap:3px;border-top:1px solid var(--line);padding-top:3px;margin:auto}
+.follow-bar{display:flex;align-items:center;gap:4px;min-width:0;justify-content:center}
+.follow-position{flex:1;min-width:0;font-size:13px;text-align:center;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.worship .worship-toolbar .follow-arrow{min-width:44px;padding:4px 9px;font-size:20px;border-color:transparent;background:transparent}
+body.worship .worship-toolbar .follow-mic{min-width:44px;padding:5px 8px;gap:4px}
+.follow-mic[data-phase=listening]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.follow-mic[data-phase=starting],.follow-mic[data-phase=preparing]{border-style:dashed}
+body.worship .worship-toolbar .follow-engine{padding:4px 7px;font-size:12px}
+.follow-status{font-size:11px;line-height:1.35;text-align:center;color:var(--secondary);overflow-wrap:anywhere}
+.follow-options{padding:6px 4px;display:grid;gap:5px;border-top:1px solid var(--line);max-height:25dvh;overflow:auto}
+.follow-options .bar{justify-content:center}.follow-options small{text-align:center}
+.follow-options[hidden],.follow-status[hidden]{display:none!important}
+.follow-options button[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
+body.worship .lyricblock[data-follow-section]{border-radius:6px;position:relative;cursor:pointer;scroll-margin-top:145px;transition:background-color .16s ease,box-shadow .16s ease}
+body.worship .lyricblock[data-follow-section].current-stanza{background:var(--soft);box-shadow:0 0 0 1px var(--line);outline:none}
+body.worship .lyricblock[data-follow-section].current-stanza>.label{color:var(--accent);font-weight:750}
+body.worship .lyricblock[data-follow-section]:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(max-width:350px){.follow-position{font-size:12px}.follow-bar{gap:2px}body.worship .worship-toolbar .follow-engine{font-size:11px}}
+@media(prefers-reduced-motion:reduce){body.worship .lyricblock[data-follow-section]{transition:none}}

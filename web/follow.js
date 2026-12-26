@@ -86,10 +86,37 @@
    if(count>1)return null
   }return null
  }
+ // A section is the only public position. Match phrases across its line boundaries,
+ // but never expose an individual lyric line as the selected reading position.
+ function createSections(blocks){
+  const sections=blocks.map((b,i)=>({index:i,label:b.label|| (b.type==='chorus'?'Refren':'Strofa '+(i+1)),text:b.lines.join('\n')}));
+  const model=compile(blocks.map(b=>({...b,lines:[b.lines.join(' ')]})));
+  let current=-1,pending=null,holdUntil=0,lastAccepted='',lastAt=0;
+  function select(i,now=Date.now()){if(!Number.isInteger(i)||i<0||i>=sections.length)return null;current=i;pending=null;holdUntil=now+3500;lastAccepted='';return i}
+  function hold(now=Date.now(),ms=5500){holdUntil=Math.max(holdUntil,now+ms);pending=null}
+  function consume(text,{final=false,now=Date.now()}={}){
+   const unchanged=kind=>({kind,index:current,changed:false});
+   if(now<holdUntil)return unchanged('held');
+   const c=candidates(model,text);
+   if(!c){pending=null;return unchanged('unmatched')}
+   const hits=[...new Set(c.hits.map(i=>model.lines[i]?.block).filter(Number.isInteger))];
+   if(hits.length!==1){pending=null;return unchanged(hits.includes(current)?'matched':'ambiguous')}
+   const hit=hits[0];
+   if(hit===current){pending=null;return unchanged('matched')}
+   if(c.key===lastAccepted&&now-lastAt<4000)return unchanged('held');
+   const confirmed=pending?.index===hit&&pending.key!==c.key&&now-pending.at<12000;
+   const strong=c.exact&&!c.trim&&c.n>=5&&c.distinct>=3;
+   const moderate=c.exact&&!c.trim&&c.n>=4&&c.distinct>=2;
+   const accept=strong||confirmed&&((c.exact&&c.n>=3)||c.n>=5)||moderate&&final&&(current<0||hit===current+1);
+   if(!accept){pending={index:hit,key:c.key,at:now};return unchanged('candidate')}
+   current=hit;pending=null;lastAccepted=c.key;lastAt=now;return {kind:'matched',index:current,changed:true}
+  }
+  return {sections,consume,select,hold,get index(){return current}}
+ }
  function resample(samples,rate){
   if(rate===16000)return Float32Array.from(samples);
   const length=Math.floor(samples.length*16000/rate),out=new Float32Array(length);
   for(let j=0;j<length;j++){const a=j*rate/16000,b=(j+1)*rate/16000;let sum=0,w=0;for(let k=Math.floor(a);k<Math.ceil(b)&&k<samples.length;k++){const f=Math.min(b,k+1)-Math.max(a,k);if(f>0){sum+=samples[k]*f;w+=f}}out[j]=w?sum/w:0}return out
  }
- globalThis.RFollow={normalize,words,linesFrom,compile,candidates,create,discovery,resample};
+ globalThis.RFollow={normalize,words,linesFrom,compile,candidates,create,createSections,discovery,resample};
 })();
