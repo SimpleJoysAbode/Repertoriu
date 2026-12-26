@@ -1,0 +1,1832 @@
+{
+  "schema": 1,
+  "updated": "2026-12-26",
+  "complete": false,
+  "sources": {
+    "timis": {
+      "label": "Consiliul Județean Timiș · HCJT 262/2025, anexa 12",
+      "url": "https://www.cjtimis.ro/wp-content/uploads/2020/07/Statut-2025.pdf",
+      "official": true
+    },
+    "betel": {
+      "label": "Biserica Betel Zalău · site propriu",
+      "url": "https://www.betelzalau.ro/",
+      "official": true
+    },
+    "albini": {
+      "label": "Biserica Albini · biserici din sector",
+      "url": "https://bisericaalbini.com/despre-noi/",
+      "official": true
+    },
+    "betania": {
+      "label": "Misiunea Betania · biserici partenere",
+      "url": "https://misiuneabetania.com/biserici",
+      "official": false
+    },
+    "public": {
+      "label": "Biserici.org · director public",
+      "url": "https://www.biserici.org/index.php?menu=BIB1",
+      "official": false
+    },
+    "radio": {
+      "label": "Radio Filadelfia · biserici live",
+      "url": "https://radiofiladelfia.ro/biserici-live/",
+      "official": false
+    },
+    "links": {
+      "label": "Bethany · director biserici",
+      "url": "https://www.bethanynewsite.com/index.php?Itemid=355&id=289&option=com_content&view=article",
+      "official": false
+    }
+  },
+  "records": [
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Ianova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Becicherecu Mic",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Bencecu de Sus",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Salem",
+      "locality": "Jimbolia",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Vucova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Sânmihaiu German",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Uliuc",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Urseni",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betesda",
+      "locality": "Fibiș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Bencecu de Jos",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Beregsău Mic",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Învierea",
+      "locality": "Recaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Bazoșu Vechi",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Herneacova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Stanciova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Gătaia",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Semlacu Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Giarmata Vii",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Poarta Cerului",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Beregsău Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Carmel",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Alioș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Filadelfia",
+      "locality": "Remetea Mică",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Porumbelul",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală La muntele unde Domnul va purta de grijă",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Săcălaz",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Sânandrei",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Murani",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Pișchia",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Cruceni",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Toager",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Sânmartinu Sârbesc",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Diniaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Ivanda",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Chizătău",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Petrovaselo",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Sânpetru Mic",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Călacea",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Carani",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Peciu Nou",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Giroc",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Dumbrăvița",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Sânmihaiu Român",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Maranata",
+      "locality": "Seceani",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Orțișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Bărăteaz",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Alfa",
+      "locality": "Giarmata",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Gosen",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Biled",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranta",
+      "locality": "Dudeștii Noi",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Sacoșu Turcesc",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Sârbova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Birda",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Speranța",
+      "locality": "Clopodia",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Obad",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Cadăr",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Apele Vii",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Bacova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Cenei",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Maranata",
+      "locality": "Pustiniș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Apele Vii",
+      "locality": "Tormac",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Răuți",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Otelec",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Pietroasa Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Dragomirești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Știuca",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Pogănești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Draova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Eden",
+      "locality": "Comloșu Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Speranța",
+      "locality": "Sălbăgel",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Eben Ezer",
+      "locality": "Cladova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Betel",
+      "locality": "Ierșnic",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Remetea Luncă",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Ohaba Română",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Dubești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Ohaba Lungă",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Bethausen",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Tabor",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Căpăt",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Șipet",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Harul",
+      "locality": "Dragșina",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Boldur",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Crai Nou",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Giulvăz",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Parța",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Remetea Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Șag",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Izvin",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Gosen",
+      "locality": "Topolovățu Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Balinț",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Ictar-Budinți",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Țipari",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Cerneteaz",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Recaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Betania",
+      "locality": "Hitiaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Smirna",
+      "locality": "Iosifalău",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Drăgoiești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Racovița",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Pietroasa",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Pe Stâncă",
+      "locality": "Lugoj",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Ficătar",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Jena",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Darova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Criciova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Fârdea",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Sinersig",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Smirna",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Săcălaz",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Speranța",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Sânnicolau Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Logos",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Smirna",
+      "locality": "Hodoni",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betesda",
+      "locality": "Satchinez",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betesda",
+      "locality": "Gelu",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Autentic",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Utvin",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Șandra",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Speranța",
+      "locality": "Satchinez",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Pesac",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Mașloc",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Cornești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Voiteg",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Jebel",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Harul",
+      "locality": "Ghilad",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Folea",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Petroman",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Liebling",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Conacu Iosif",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Harul",
+      "locality": "Cebza",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Butin",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Carmel",
+      "locality": "Macedonia",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Pădureni",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Moravița",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Mânăstire",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Salem",
+      "locality": "Livezile",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Deta",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Banloc",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Denta",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Opatița",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Gottlob",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Uihei",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Golgota",
+      "locality": "Tomnatic",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Rugul Aprins",
+      "locality": "Bulgăruș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Grabaț",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Alfa",
+      "locality": "Lenauheim",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Efes",
+      "locality": "Pesac",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Teremia Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Lovrin",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Variaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Cărpiniș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Iecea Mică",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Checea",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Iecea Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Uivar",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Periam",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Sânnicolau Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Betania",
+      "locality": "Dudeștii Vechi",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Valcani",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Betel",
+      "locality": "Beba Veche",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Sfânta Treime",
+      "locality": "Sânpetru Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Cenad",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Harul",
+      "locality": "Nerău",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Saravale",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Saravale",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Moșnița Nouă",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Moșnița Veche",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Buziaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Bucovăț",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Lugoj",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Nădrag",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Zgribești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Jdioara",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Șuștra",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Belinț",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală Maranata",
+      "locality": "Ghizela",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Noul Israel",
+      "locality": "Mănăștiur",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Răchita",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Lugoj",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Jabăr",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Temerești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Sintești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Traian Vuia",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Begheiu Mic",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Logos",
+      "locality": "Săceni",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betesda",
+      "locality": "Bucovăț",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betesda",
+      "locality": "Lugoj",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Coștei",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betesda",
+      "locality": "Sudriaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Bethausen",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Cliciova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Jupani",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Leucușești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Muntele Sionului",
+      "locality": "Sudriaș",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Coșteiu de Sus",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Muntele Sionului",
+      "locality": "Poieni",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Homojdia",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Coșava",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Margina",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Românești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Curtea",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Tomești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Colonia Fabricii",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Luncanii de Jos",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Gladna Română",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Jupânești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Efrata",
+      "locality": "Făget",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Breazova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Eben Ezer",
+      "locality": "Bătești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Crivina de Sus",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Bichigi",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Bunea Mare",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Brănești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Surducu Mic",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Filiala penticostală",
+      "locality": "Botinești",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Ciacova",
+      "county": "Timiș",
+      "source": "timis"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Zalău",
+      "county": "Sălaj",
+      "source": "betel"
+    },
+    {
+      "name": "Biserica Penticostală Nr. 5 Albini",
+      "locality": "Cluj-Napoca",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Huedin",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Apahida",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Dăbâca",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Luna de Jos",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Fundătura",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Cubleșu Someșan",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Jucu de Mijloc",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Jucu de Sus",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Berchieșu",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Feleac",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Sălicea",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Ciurila",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Borhanci",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Gădălin",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Mociu",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Corpadea",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Pâglișa",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Coasta",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Vâlcele",
+      "county": "Cluj",
+      "source": "albini"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Reșița",
+      "county": "Caraș-Severin",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Cezareea",
+      "locality": "Reșița",
+      "county": "Caraș-Severin",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Reșița",
+      "county": "Caraș-Severin",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Reșița",
+      "county": "Caraș-Severin",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Izvorul Vieții",
+      "locality": "Reșița",
+      "county": "Caraș-Severin",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Muntele Moria",
+      "locality": "Reșița",
+      "county": "Caraș-Severin",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Săcele",
+      "county": "Brașov",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Eben-Ezer",
+      "locality": "Zărnești",
+      "county": "Brașov",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Nr. 1",
+      "locality": "Timișoara",
+      "county": "Timiș",
+      "source": "betania"
+    },
+    {
+      "name": "Biserica Penticostală Sfânta Treime",
+      "locality": "Agigea",
+      "county": "Constanța",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Carmel",
+      "locality": "Agrișu de Jos",
+      "county": "Bistrița-Năsăud",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Agrișu Mare",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Alba Iulia",
+      "county": "Alba",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Salem",
+      "locality": "Alba Iulia",
+      "county": "Alba",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Bethleem",
+      "locality": "Alexandria",
+      "county": "Teleorman",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Alma",
+      "county": "Sibiu",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Almaș",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Alparea",
+      "county": "Bihor",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Centrum",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Micălaca",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Nădejdea",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Nr. 7 Aradul Nou",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Porumbița",
+      "locality": "Arad",
+      "county": "Arad",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Arbore",
+      "county": "Suceava",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Arcalia",
+      "county": "Bistrița-Năsăud",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Arșița",
+      "county": "Bistrița-Năsăud",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Asuaju de Sus",
+      "county": "Maramureș",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Aurel Vlaicu",
+      "county": "Hunedoara",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Sion",
+      "locality": "Babadag",
+      "county": "Tulcea",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Sfânta Treime",
+      "locality": "Bacău",
+      "county": "Bacău",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Baciu",
+      "county": "Cluj",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală",
+      "locality": "Aghireș",
+      "county": "Sălaj",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Maghiară",
+      "locality": "Aghireș",
+      "county": "Sălaj",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Pitești",
+      "county": "Argeș",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Elim",
+      "locality": "Cobadin",
+      "county": "Constanța",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Drăgășani",
+      "county": "Vâlcea",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Emanuel",
+      "locality": "Câmpina",
+      "county": "Prahova",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "Dorna Candrenilor",
+      "county": "Suceava",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Logos",
+      "locality": "Baia Mare",
+      "county": "Maramureș",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Limanuri Bune",
+      "locality": "Fărău",
+      "county": "Alba",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Turda",
+      "county": "Cluj",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Biblia Deschisă",
+      "locality": "Gherla",
+      "county": "Cluj",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Străjerul",
+      "locality": "Iași",
+      "county": "Iași",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Ziua Harului",
+      "locality": "Iași",
+      "county": "Iași",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Betania",
+      "locality": "București",
+      "county": "București",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "București",
+      "county": "București",
+      "source": "public"
+    },
+    {
+      "name": "Biserica Penticostală Filadelfia",
+      "locality": "București",
+      "county": "București",
+      "source": "radio"
+    },
+    {
+      "name": "Biserica Penticostală Betesda",
+      "locality": "Bistrița",
+      "county": "Bistrița-Năsăud",
+      "source": "radio"
+    },
+    {
+      "name": "Biserica Penticostală Betel",
+      "locality": "Rădăuți",
+      "county": "Suceava",
+      "source": "radio"
+    },
+    {
+      "name": "Biserica Penticostală Muntele Sionului",
+      "locality": "Baia Mare",
+      "county": "Maramureș",
+      "source": "links"
+    },
+    {
+      "name": "Biserica Penticostală Maranata",
+      "locality": "Focșani",
+      "county": "Vrancea",
+      "source": "links"
+    },
+    {
+      "name": "Biserica Penticostală Betleem",
+      "locality": "Medgidia",
+      "county": "Constanța",
+      "source": "links"
+    },
+    {
+      "name": "Biserica Penticostală Râul Vieții",
+      "locality": "Cluj-Napoca",
+      "county": "Cluj",
+      "source": "links"
+    },
+    {
+      "name": "Biserica Penticostală Sfânta Treime",
+      "locality": "Râmnicu Vâlcea",
+      "county": "Vâlcea",
+      "source": "links"
+    }
+  ]
+}

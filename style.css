@@ -222,3 +222,14 @@ body.worship .worship-toolbar .worship-exit{color:var(--text)}
 
 /* Preserve source repetition symbols, using typography only. */
 .repeat-literal{font-size:.73em;font-weight:500;color:var(--secondary);white-space:pre;vertical-align:baseline}.lyricline{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* 0.9.6: private activity and compact location autocomplete */
+.history-tabs{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}
+.history-tabs .theme-choice{min-height:44px;font-size:14px}
+.activity-row .grow{min-width:0}.activity-row .row-sub{white-space:normal}.activity-row>.icon{flex-shrink:0}
+.church-field{min-width:0}.church-field>button{align-self:flex-start;min-height:44px}
+.church-panel{display:grid;gap:7px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-width:0}
+.church-panel[hidden]{display:none}.church-results{display:grid;gap:4px;max-height:min(280px,36dvh);overflow:auto;overscroll-behavior:contain}
+.church-choice{width:100%;min-height:48px;text-align:left;justify-content:space-between;gap:8px;font-size:14px;padding:8px 10px}
+.church-choice .grow{min-width:0;display:grid;gap:3px}.church-choice strong{font-weight:600;line-height:1.2}.church-choice .muted{font-size:12px;text-align:left}.church-choice>.icon{flex-shrink:0}
+.church-group-label{font-size:11px;font-weight:600;color:var(--secondary);padding:5px 2px;letter-spacing:.02em}

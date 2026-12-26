@@ -1,7 +1,7 @@
 'use strict';
 (function workerMain(){
  'use strict';
- importScripts('./text.js?v=095','./catalog-shared.js?v=095');
+ importScripts('./text.js?v=096','./catalog-shared.js?v=096');
  const C=globalThis.RSharedCatalog,T=globalThis.RText,SIZE=180,REV='090',cacheName='repertoriu-shared-catalog-v1';
  let db=null,version='',rows=[],lookup=new Map(),raw=null,opening=null,lastChunk=null;
  const send=(phase,detail='',fraction=null)=>postMessage({type:'progress',phase,detail,fraction});

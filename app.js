@@ -5,7 +5,7 @@ const M=globalThis.RModel,S=globalThis.RStore,C=globalThis.RCloud,$=id=>document
 const main=$('main'),nav=$('nav'),dialog=$('dialog');
 const maxAudio=25*1024*1024,maxBackup=100*1024*1024;
 const defaultCats=['Crăciun','Paște','Nuntă','Tineri','Evanghelizare','Duminică dimineața','Duminică seara','Laudă','Închinare'];
-let updateTasks=0;
+let updateTasks=0,historyTab='performances',activityPage=0,activitySearchTimer=null,lastSearchSignature='';
 let state=null,scope=null,libraryId=null,user=null,busy=false,pending=null,initialized=false,onlineVerified=false,saveTimer=null,toastTimer=null,player=null,recording=null,wake=null;
 let page='songs',selected=null,tab='lyrics',worship=false,programContext=null,filters={q:'',searchScope:'all',category:'',key:'',sort:'az',favorite:false,learn:false,archived:false},historyFilter={q:'',location:'',from:'',to:'',category:''};
 let prefs={font:22,chords:false,theme:'light',showNumbers:false,worshipFont:28,keepAwake:false,openInWorship:false};try{Object.assign(prefs,JSON.parse(localStorage.getItem('repertoriu-preferences')||'{}'))}catch{}prefs.font=Math.min(42,Math.max(14,Number(prefs.font)||22));prefs.chords=prefs.chords===true;prefs.showNumbers=prefs.showNumbers===true;prefs.keepAwake=prefs.keepAwake===true;prefs.openInWorship=prefs.openInWorship===true;prefs.worshipFont=Math.min(64,Math.max(14,Number(prefs.worshipFont)||28));if(!['light','dark','system'].includes(prefs.theme))prefs.theme='light';
@@ -63,10 +63,10 @@ async function acquireWake(){
 function updateWake(){if(prefs.keepAwake&&!document.hidden)acquireWake();else releaseWake()}
 function awakeButton(){const b=btn('Menține ecranul activ',async()=>{prefs.keepAwake=!prefs.keepAwake;setPrefs();if(prefs.keepAwake){await acquireWake();if(!wake)toast(wakeFailure||'Ecranul nu poate fi menținut activ momentan.')}else await releaseWake()},'small awake-control','awake');b.dataset.awake='true';b.setAttribute('aria-pressed',String(prefs.keepAwake));return b}
 function canNavigate(){if(dialog.open){toast('Închide fereastra activă.');return false}if(recording){toast('Oprește și salvează înregistrarea înainte de a continua.');return false}if(busy){toast('Operațiune în curs.');return false}return true}
-function go(p){if(!canNavigate())return;rememberLibraryScroll();catalogUI.reset();stopAudio();worship=false;updateWake();programContext=null;page=p;selected=null;tab='lyrics';returnScroll=p==='songs';render();if(p!=='songs')window.scrollTo({top:0,behavior:'instant'})}
-function openSong(id,ctx=null){
+function go(p){if(!canNavigate())return;flushActivitySearch();rememberLibraryScroll();catalogUI.reset();stopAudio();worship=false;updateWake();programContext=null;page=p;selected=null;tab='lyrics';returnScroll=p==='songs';render();if(p!=='songs')window.scrollTo({top:0,behavior:'instant'})}
+function openSong(id,ctx=null,searchQuery=''){
  if(!canNavigate()||!song(id))return;rememberLibraryScroll();
- const enter=()=>{if(!canNavigate()||!song(id))return;catalogUI.reset();stopAudio();page='songs';selected=id;tab='lyrics';programContext=ctx;worship=prefs.openInWorship;render();updateWake();window.scrollTo(0,0)};
+ const enter=()=>{if(!canNavigate()||!song(id))return;catalogUI.reset();stopAudio();page='songs';selected=id;tab='lyrics';programContext=ctx;worship=prefs.openInWorship;recordSongVisit(id,searchQuery);render();updateWake();window.scrollTo(0,0)};
  const s=song(id);if(s.source?.catalogId&&(!(s.source.textRevision>=4)||s.source.lyricsState==='unverified'))return verifyOriginal(id).then(enter);
  enter()
 }
@@ -174,17 +174,17 @@ async function recordForRef(ref){
  if(!ref.startsWith('catalog:')){if(!song(ref))throw Error('Cântarea nu mai există.');return null}
  const r=await globalThis.RCatalog.get(ref.slice(8));if(!r)throw Error('Cântarea nu este disponibilă. Verifică legătura la internet.');return r
 }
-async function openLibraryRow(r){
+async function openLibraryRow(r,searchQuery=filters.q){
  if(!canNavigate()||dialog.open)return;
- rememberLibraryScroll();
- if(r.localId)return openSong(r.localId);
+ flushActivitySearch();rememberLibraryScroll();
+ if(r.localId)return openSong(r.localId,null,searchQuery);
  const originalScope=scope;
  // A shared song becomes editable as soon as it is opened, without an import dialog.
  busy=true;status('Se deschide cântarea…');let record;
  try{record=await recordForRef(r.ref)}finally{busy=false;status()}
  if(scope!==originalScope||page!=='songs'||worship||dialog.open)return;
  let id;await mutate(d=>{id=globalThis.RLibrary.materialize(d,record,globalThis.RCatalog.source)});
- await openSong(id)
+ await openSong(id,null,searchQuery)
 }
 
 
@@ -229,7 +229,7 @@ function library(){
  const pickers=[filterPicker(cat,'Categorie'),filterPicker(order,'Sortare'),filterPicker(key,'Gamă'),filterPicker(listMode,'Tip listă')];
  const filterPanel=node('div','filters filter-panel',pickers[0].root,pickers[2].root,pickers[3].root);filterPanel.id='library-filter-panel';filterPanel.hidden=!filtersExpanded;
  const filterToggle=btn('Filtre',()=>{filtersExpanded=!filtersExpanded;filterPanel.hidden=!filtersExpanded;filterToggle.setAttribute('aria-expanded',String(filtersExpanded))},'small filter-toggle','settings');filterToggle.setAttribute('aria-expanded',String(filtersExpanded));filterToggle.setAttribute('aria-controls',filterPanel.id);
- const retry=btn('Reîncearcă încărcarea',async()=>{retry.disabled=true;await loadLibraryIndex(true);render()},'small');const count=node('div','count'),rows=surface(),availability=muted(''),clearFilters=btn('Resetează',()=>{Object.assign(filters,{q:'',searchScope:'all',category:'',key:'',sort:'az',favorite:false,learn:false,archived:false});libraryPage=0;libraryScroll=0;render()},'ghost small');
+ const retry=btn('Reîncearcă încărcarea',async()=>{retry.disabled=true;await loadLibraryIndex(true);render()},'small');const count=node('div','count'),rows=surface(),availability=muted(''),clearFilters=btn('Resetează',()=>{flushActivitySearch();lastSearchSignature='';Object.assign(filters,{q:'',searchScope:'all',category:'',key:'',sort:'az',favorite:false,learn:false,archived:false});libraryPage=0;libraryScroll=0;render()},'ghost small');
  const prev=btn('Anterior',()=>{libraryPage--;refresh();list.scrollIntoView({block:'start'})},'small','back'),next=btn('Următor',()=>{libraryPage++;refresh();list.scrollIntoView({block:'start'})},'small','next'),position=muted(''),paging=bar(prev,position,next);paging.classList.add('between');
  function fillFacets(){
   const {categories,keys}=globalThis.RLibrary.facets(state.data,libraryIndex||[],defaultCats);
@@ -249,8 +249,8 @@ function library(){
   availability.textContent=libraryIndexError?'Colecția nu a putut fi încărcată. Cântările salvate rămân disponibile.':libraryIndex===null?'Se verifică biblioteca comună…':central.state==='awaiting-source'?'Colecția este pregătită; fișierul central nu a fost încă încărcat în GitHub.':central.state==='unavailable'?'Colecția online nu este momentan disponibilă.':central.state==='ready'&&central.offline?(central.packed?'Colecția completă este disponibilă offline.':'Colecție offline · versurile nedescărcate necesită internet.'):'';
   availability.hidden=!availability.textContent;retry.hidden=central.state!=='unavailable'&&!libraryIndexError;
  }
- const filterChanged=()=>{libraryPage=0;libraryScroll=0;refresh()};
- let queryTimer;q.oninput=()=>{filters.q=q.value;if(!filters.q.trim()){filters.searchScope='all';for(const x of searchScopes.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.scope==='all'))}searchScopes.hidden=!filters.q;clearTimeout(queryTimer);queryTimer=setTimeout(()=>{if(q.isConnected)filterChanged()},70)};cat.onchange=()=>{filters.category=cat.value;filterChanged()};key.onchange=()=>{filters.key=key.value;filterChanged()};order.onchange=()=>{filters.sort=order.value;filterChanged()};listMode.onchange=()=>{Object.assign(filters,{archived:listMode.value==='archived',favorite:listMode.value==='favorite',learn:listMode.value==='learn'});filterChanged()};
+ const filterChanged=()=>{libraryPage=0;libraryScroll=0;refresh();if(!selected)queueActivitySearch()};
+ let queryTimer;q.addEventListener('change',flushActivitySearch);q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();flushActivitySearch()}});q.oninput=()=>{if(!q.value.trim())flushActivitySearch();filters.q=q.value;queueActivitySearch();if(!filters.q.trim()){filters.searchScope='all';for(const x of searchScopes.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.scope==='all'))}searchScopes.hidden=!filters.q;clearTimeout(queryTimer);queryTimer=setTimeout(()=>{if(q.isConnected)filterChanged()},70)};cat.onchange=()=>{filters.category=cat.value;filterChanged()};key.onchange=()=>{filters.key=key.value;filterChanged()};order.onchange=()=>{filters.sort=order.value;filterChanged()};listMode.onchange=()=>{Object.assign(filters,{archived:listMode.value==='archived',favorite:listMode.value==='favorite',learn:listMode.value==='learn'});filterChanged()};
  list.append(title,query,searchScopes,node('div','library-filterbar',count,node('span','grow'),filterToggle,pickers[1].root,clearFilters),filterPanel,availability,retry,rows,paging);
  fillFacets();refresh();
  if(worship)list.hidden=true;
@@ -279,7 +279,7 @@ function songDetail(root,s){
  if(tab==='audio'&&!worship)audioView(box,s);else if(tab==='history'&&!worship)songHistory(box,s);else lyricsView(box,s,ctx,item);
  root.append(box)
 }
-async function changeProgramSong(p,idx){if(!canNavigate()||!p.items[idx])return;const was=worship;await verifyOriginal(p.items[idx].songId);if(!canNavigate()||!song(p.items[idx].songId))return;stopAudio();selected=p.items[idx].songId;programContext={programId:p.id,itemId:p.items[idx].id};tab='lyrics';worship=was;render();window.scrollTo(0,0)}
+async function changeProgramSong(p,idx){if(!canNavigate()||!p.items[idx])return;const was=worship;await verifyOriginal(p.items[idx].songId);if(!canNavigate()||!song(p.items[idx].songId))return;stopAudio();selected=p.items[idx].songId;programContext={programId:p.id,itemId:p.items[idx].id};tab='lyrics';worship=was;recordSongVisit(selected);render();window.scrollTo(0,0)}
 function lyricsView(box,s,p,i){
  const fontKey=worship?'worshipFont':'font',maxFont=worship?64:42;const range=input('range',prefs[fontKey]);range.min=14;range.max=maxFont;range.step=1;range.setAttribute('aria-label','Dimensiunea versurilor');
  const fontLabel=muted(prefs[fontKey]+' px');let lyric=node('div','lyrics');
@@ -316,7 +316,7 @@ function editSong(s){
   let id=s?.id;await mutate(d=>{if(s){const target=song(s.id,d);if(target.source?.catalogId){if(restoredLyrics!==null&&values.lyrics===restoredLyrics){target.source.lyricsState='original';target.source.textRevision=4}else if(values.lyrics!==target.lyrics){target.source.lyricsState='local';target.source.textRevision=4}}Object.assign(target,{...values,categories:M.cats(values.categories),updatedAt:M.iso()})}else{const created=M.newSong(d,values);created.lyrics=values.lyrics;id=created.id}});selected=id;page='songs';tab='lyrics';toast('Cântarea a fost salvată.')
  })
 }
-function markSong(s,p,i){showDialog('Marchează ca interpretată',[muted(globalThis.RText.songTitle(s)),dateField('date','Data interpretării',p?.date||M.date()),textField('location','Biserica / locația',p?.location||'',true),textField('key','Gama interpretată',i?.key||s.key,false,100),area('notes','Observații','',false,20000)],async f=>{await mutate(d=>M.mark(d,s.id,{date:val(f,'date'),location:val(f,'location'),key:val(f,'key'),notes:val(f,'notes'),programId:p?.id,itemId:i?.id}));toast('Interpretare înregistrată.')})}
+function markSong(s,p,i){showDialog('Marchează ca interpretată',[muted(globalThis.RText.songTitle(s)),dateField('date','Data interpretării',p?.date||M.date()),churchLocationField(p?.location||''),textField('key','Gama interpretată',i?.key||s.key,false,100),area('notes','Observații','',false,20000)],async f=>{await mutate(d=>M.mark(d,s.id,{date:val(f,'date'),location:val(f,'location'),key:val(f,'key'),notes:val(f,'notes'),programId:p?.id,itemId:i?.id}));toast('Interpretare înregistrată.')})}
 function editPerformance(h){showDialog('Editează interpretarea',[dateField('date','Data',h.date),textField('location','Biserica / locația',h.location,true),textField('key','Gamă',h.key,false,100),area('notes','Observații',h.notes,false,20000)],async f=>{await mutate(d=>Object.assign(d.performances.find(x=>x.id===h.id),{date:val(f,'date'),location:val(f,'location'),key:val(f,'key'),notes:val(f,'notes')}))})}
 function removePerformance(h){if(!confirm('Elimini această interpretare din istoric?'))return;return mutate(d=>{d.performances=d.performances.filter(x=>x.id!==h.id)}).then(render)}
 function performanceRow(h,withSong=true){const s=song(h.songId);return node('div','history-row',node('div','grow',withSong&&s?btn(globalThis.RText.songTitle(s),()=>openSong(s.id),'text-link'):node('strong','',withSong?'Cântare':dateText(h.date)),muted((withSong?dateText(h.date)+' · ':'')+h.location+(h.key?' · '+h.key:'')+(h.programId?' · Program':'')),h.notes?node('p','muted',h.notes):null),btn('Editează',()=>editPerformance(h),'small'),btn('Șterge',()=>removePerformance(h),'danger small'))}
@@ -339,6 +339,38 @@ function programs(){
  main.replaceChildren(stack(top,list))
 }
 async function moveItem(id,itemId,delta){await mutate(d=>{const p=prog(id,d),i=p.items.findIndex(x=>x.id===itemId),j=i+delta;if(i<0||j<0||j>=p.items.length)return;[p.items[i],p.items[j]]=[p.items[j],p.items[i]]});render()}
+
+function churchLocationField(value=''){
+ const R=globalThis.RChurches,loc=input('text',value,'location','Scrie sau caută biserica');loc.required=true;loc.maxLength=400;loc.autocomplete='off';
+ const county=select([['','Toate județele'],...R.counties],'');county.setAttribute('aria-label','Județul bisericii');
+ const rows=node('div','church-results'),info=muted(''),panel=node('div','church-panel',county,info,rows);panel.hidden=true;panel.id='church-picker-results';
+ const toggle=btn('Alege biserica',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){draw();load()}},'small','search');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
+ const recent=[...state.data.programs,...state.data.performances].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(p=>p.location).filter(Boolean);
+ const used=[...new Set(recent)].slice(0,12);let pack=null,loading=false,attempted=false,limit=30,remoteChecked=false;
+ function choose(v){loc.value=v;panel.hidden=true;toggle.setAttribute('aria-expanded','false');loc.dispatchEvent(new Event('change',{bubbles:true}));toggle.focus()}
+ function draw(){
+  rows.replaceChildren();
+  const q=loc.value.trim(),query=R.norm(q),countyValue=county.value;
+  if(!countyValue){const matches=used.filter(v=>!query||query.split(' ').every(w=>R.norm(v).includes(w))).slice(0,5);
+   if(matches.length){rows.append(node('div','church-group-label','Locații folosite recent'));for(const v of matches)rows.append(btn(v,()=>choose(v),'church-choice recent'))}}
+  if(!pack){info.textContent=loading?'Se încarcă directorul…':'Directorul nu este disponibil momentan. Poți introduce locația manual.';return}
+  const result=R.search(pack,q,countyValue,limit);info.textContent=result.count.toLocaleString('ro-RO')+' rezultate din '+pack.records.length.toLocaleString('ro-RO')+' înregistrări · director incomplet'+(!remoteChecked?' · se verifică sursele naționale…':'');
+  if(result.rows.length)rows.append(node('div','church-group-label','Biserici și filiale'));
+  for(const r of result.rows){const b=btn('',()=>choose(R.label(r)),'church-choice');b.replaceChildren(node('span','grow',node('strong','',r.name),muted([r.locality,r.county].filter(Boolean).join(' · '))),icon('next'));b.title=pack.sources[r.source]?.label||'Sursă publică';if(r.source==='mf')b.querySelector('.grow').append(muted('Registru fiscal · afiliere neconfirmată'));else if(!pack.sources[r.source]?.official)b.querySelector('.grow').append(muted('Director public · afiliere neconfirmată'));rows.append(b)}
+  if(!result.count)rows.append(empty('Nu am găsit biserica. Poți folosi denumirea introdusă.'));
+  if(result.count>limit)rows.append(btn('Mai multe rezultate',()=>{limit+=30;draw()},'small'));
+  if(q)rows.append(btn('Folosește locația introdusă',()=>choose(q),'small ghost'));
+ }
+ async function load(){
+  if(loading||attempted)return;attempted=true;loading=true;draw();
+  try{pack=R.merge(await R.loadSeed());draw()}catch{}finally{loading=false;draw()}
+  try{const extra=await R.loadRemote();if(extra)pack=R.merge(pack,extra)}catch{}finally{remoteChecked=true;if(panel.isConnected)draw()}
+ }
+ loc.addEventListener('input',()=>{panel.hidden=false;toggle.setAttribute('aria-expanded','true');limit=30;draw();load()});
+ county.onchange=()=>{limit=30;draw()};
+ return node('div','stack compact church-field',label('Biserica / locația',loc),toggle,panel)
+}
+
 function editProgram(p){showDialog(p?'Editează programul':'Program nou',[textField('title','Denumire',p?.title||'',true),dateField('date','Data',p?.date||M.date()),textField('location','Biserica / locația',p?.location||'',true),label('Stare',select(Object.entries(statuses),p?.status||'planned','status')),area('notes','Observații',p?.notes||'',false,20000),muted('Finalizarea programului nu marchează automat cântările. Confirmă individual ce ai cântat.')],async f=>{const v={title:val(f,'title'),date:val(f,'date'),location:val(f,'location'),status:val(f,'status'),notes:val(f,'notes')};await mutate(d=>{if(p)Object.assign(prog(p.id,d),v);else d.programs.push({id:M.id(),...v,items:[]})})})}
 function addProgramItem(p){
  const search=input('search','','','Filtrează cântările'),choice=select([['','Alege cântarea']],'','song'),count=muted('');choice.required=true;
@@ -348,13 +380,62 @@ function addProgramItem(p){
  if(libraryIndex===null)loadLibraryIndex().then(()=>{if(choice.isConnected&&dialog.open)update()}).catch(report)
 }
 function editItem(p,i){showDialog('Gamă pentru program',[muted(song(i.songId)?.title),textField('key','Gamă',i.key,false,100),muted('Gol = gama obișnuită a cântării.')],async f=>{await mutate(d=>{prog(p.id,d).items.find(x=>x.id===i.id).key=val(f,'key')})})}
-function history(){
+function performanceHistory(){
  const data=state.data,locations=[...new Set(data.performances.map(h=>h.location))].sort((a,b)=>a.localeCompare(b,'ro')),cats=[...new Set(data.songs.flatMap(s=>s.categories))].sort();
  const q=input('search',historyFilter.q,'','Caută cântare sau biserică'),loc=select([['','Toate locațiile'],...locations],historyFilter.location),cat=select([['','Toate categoriile'],...cats],historyFilter.category),from=input('date',historyFilter.from),to=input('date',historyFilter.to),rows=node('div','stack compact'),count=muted('');
  function refresh(){const f=historyFilter,all=data.performances.filter(h=>{const s=song(h.songId);return (!f.q||M.normalize(globalThis.RText.songTitle(s)+' '+h.location).includes(M.normalize(f.q)))&&(!f.location||h.location===f.location)&&(!f.category||s?.categories.includes(f.category))&&(!f.from||h.date>=f.from)&&(!f.to||h.date<=f.to)}).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));count.textContent=all.length+' interpretări · '+new Set(all.map(h=>h.songId)).size+' cântări';rows.replaceChildren();let groups=new Map();for(const h of all){const k=h.date+'\n'+h.location;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(h)}for(const [k,hs] of groups){const [date,location]=k.split('\n');rows.append(surface(node('div','date-label',dateText(date)+' · '+location),...hs.map(h=>performanceRow(h))))}if(!all.length)rows.append(surface(empty('Nu există interpretări pentru filtrele alese.')))}
  for(const [el,k] of [[q,'q'],[loc,'location'],[cat,'category'],[from,'from'],[to,'to']])el.addEventListener(el===q?'input':'change',()=>{historyFilter[k]=el.value;refresh()});
- main.replaceChildren(stack(node('h1','','Interpretate recent'),q,node('div','filters history-filters',label('Locație',loc),label('Categorie',cat),label('De la',from),label('Până la',to)),count,rows));refresh()
+ refresh();return stack(node('h2','','Interpretate recent'),q,node('div','filters history-filters',label('Locație',loc),label('Categorie',cat),label('De la',from),label('Până la',to)),count,rows)
 }
+
+function queueActivitySearch(){
+ clearTimeout(activitySearchTimer);activitySearchTimer=null;
+ if(!initialized||!scope||page!=='songs')return;if(filters.q.trim().length<2){lastSearchSignature='';return}
+ activitySearchTimer=setTimeout(()=>flushActivitySearch(),750)
+}
+function flushActivitySearch(){
+ clearTimeout(activitySearchTimer);activitySearchTimer=null;
+ if(!initialized||!scope||page!=='songs'||filters.q.trim().length<2)return;
+ const signature=scope+'|'+globalThis.RActivity.searchKey(globalThis.RActivity.filterView(filters));
+ if(signature===lastSearchSignature)return;
+ globalThis.RActivity.search(scope,filters);lastSearchSignature=signature
+}
+function recordSongVisit(id,query=''){
+ const s=song(id);if(!scope||!s)return;
+ globalThis.RActivity.visit(scope,{id:s.id,title:globalThis.RText.songTitle(s)},query)
+}
+function resumeSearch(f){
+ if(!canNavigate())return;catalogUI.reset();stopAudio();worship=false;programContext=null;selected=null;tab='lyrics';page='songs';
+ Object.assign(filters,globalThis.RActivity.filterView(f));libraryPage=0;libraryScroll=0;returnScroll=false;lastSearchSignature='';flushActivitySearch();render();updateWake();window.scrollTo(0,0)
+}
+function activityTime(at){
+ return new Intl.DateTimeFormat('ro-RO',{dateStyle:'medium',timeStyle:'short'}).format(new Date(at))
+}
+function activityPanel(kind){
+ const entries=globalThis.RActivity.read(scope)[kind],rows=surface(),count=muted(entries.length+(kind==='search'?' căutări distincte':' cântări accesate'));
+ const heading=bar(count,node('span','grow'),btn('Șterge istoricul',()=>{if(!confirm(kind==='search'?'Ștergi istoricul căutărilor?':'Ștergi istoricul accesărilor?'))return;globalThis.RActivity.clear(scope,kind);lastSearchSignature='';activityPage=0;render()},'ghost small'));
+ const n=Math.max(1,Math.ceil(entries.length/30));activityPage=Math.min(Math.max(0,activityPage),n-1);
+ for(const entry of entries.slice(activityPage*30,(activityPage+1)*30)){
+  const isSearch=kind==='search',s=isSearch?null:song(entry.id);
+  const title=isSearch?entry.filters.q:s?globalThis.RText.songTitle(s):entry.title;
+  const summary=[activityTime(entry.at),entry.count>1?entry.count+(isSearch?' căutări':' accesări'):'',isSearch?({title:'Titlu',lyrics:'Versuri',author:'Autor'}[entry.filters.searchScope]||''):entry.query?'Căutare: '+entry.query:''].filter(Boolean).join(' · ');
+  const b=btn('',()=>isSearch?resumeSearch(entry.filters):openSong(entry.id),'row activity-row');
+  b.replaceChildren(icon(isSearch?'search':'songs'),node('span','grow',node('span','row-title',title),node('span','row-sub',summary)),icon('next'));b.disabled=!isSearch&&!s;rows.append(b)
+ }
+ if(!entries.length)rows.append(empty(kind==='search'?'Căutările noi vor apărea aici.':'Cântările pe care le deschizi vor apărea aici.'));
+ const pager=n>1?bar(btn('Anterior',()=>{activityPage--;render()},'small'),muted((activityPage+1)+' / '+n),btn('Următor',()=>{activityPage++;render()},'small')):null;
+ if(pager){pager.querySelector('button').disabled=activityPage===0;pager.querySelectorAll('button')[1].disabled=activityPage>=n-1}
+ return stack(heading,rows,pager,muted('Salvat doar pe acest dispozitiv. Nu marchează cântările ca interpretate.'))
+}
+function history(){
+ const group=node('div','history-tabs theme-options');group.setAttribute('role','group');group.setAttribute('aria-label','Tip istoric');
+ for(const [id,label] of [['performances','Interpretări'],['visit','Accesate'],['search','Căutări']]){
+  const b=btn(label,()=>{historyTab=id;activityPage=0;render()},'theme-choice');
+  b.setAttribute('aria-pressed',String(historyTab===id));group.append(b)
+ }
+ main.replaceChildren(stack(node('h1','','Istoric'),group,historyTab==='performances'?performanceHistory():activityPanel(historyTab)))
+}
+
 const mimes={mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',webm:'audio/webm',flac:'audio/flac',aif:'audio/aiff',aiff:'audio/aiff','3gp':'audio/3gpp'};
 function mimeFor(blob){let mime=String(blob.type||'').split(';')[0].toLowerCase();if(!/^(audio\/|video\/(mp4|webm)$|application\/ogg$)/.test(mime))mime=mimes[String(blob.name||'').split('.').pop().toLowerCase()]||'';if(!mime)throw Error('Format audio nerecunoscut. Încearcă MP3, M4A, WAV, OGG sau WebM.');return mime}
 async function attach(s,kind,title,key,blob){if(blob.size<1||blob.size>maxAudio)throw Error('Fișierul trebuie să aibă între 1 octet și 25 MB.');const mime=mimeFor(blob),a={id:M.id(),songId:s.id,kind,title:title.trim(),key:key.trim(),mime,size:blob.size,archived:false,createdAt:M.iso()};await mutate(d=>d.audio.push(a),[{id:a.id,blob:new Blob([blob],{type:mime})}]);toast('Materialul audio a fost salvat.')}
@@ -432,7 +513,7 @@ function settings(){
  const cloud=surface(pad(node('h2','','Date și acces'),muted(C.configured?'Cont: '+(user?.email||'Autentificat'):'Datele sunt salvate pe acest dispozitiv, în IndexedDB. Nu sunt partajate automat.'),muted(C.configured?'Revizie cloud '+state.revision+' · '+(dirty()?'Modificări locale în așteptare':'Fără modificări locale'):'Mod de evaluare local; fără cont sau sincronizare.'),C.configured?bar(btn('Sincronizează acum',()=>sync(true),'primary'),btn('Deconectare',logout,'danger')):null));
  const b=surface(pad(node('h2','','Backup și recuperare'),muted('Browserul poate elimina stocarea locală. Păstrează periodic un backup într-un loc privat.'),btn('Exportă cântări, programe și istoric',()=>backup(false)),btn('Exportă backup inclusiv audio',()=>backup(true)),!C.configured?btn('Restaurează backup',restoreBackup,'danger'):null));
  const collection=surface(pad(node('h2','','Colecția de cântări'),muted('Biblioteca comună este inclusă automat în Cântări. Importurile și descărcarea offline sunt opționale.'),btn('Administrare colecție',()=>catalogUI.openCatalog()),btn('Actualizează biblioteca comună',async()=>{if(busy)return;await loadLibraryIndex(true);toast('Biblioteca a fost verificată.')})));
- const settingsPage=stack(node('h1','','Setări'),appearance,cloud,b,collection,node('div','version-label','Repertoriu · 0.9.5'));settingsPage.classList.add('settings-page');main.replaceChildren(settingsPage)
+ const settingsPage=stack(node('h1','','Setări'),appearance,cloud,b,collection,node('div','version-label','Repertoriu · 0.9.6'));settingsPage.classList.add('settings-page');main.replaceChildren(settingsPage)
 }
 
 const catalogUI = (function catalogUI(){
@@ -451,7 +532,7 @@ const catalogUI = (function catalogUI(){
   let count=0,target=null;
   await mutate(d=>{for(const r of records){const v=fromCatalog(d,r);if(v.added)count++;target=v.id}});
   ids.forEach(x=>catalogSelected.delete(x));toast(count+' cântări adăugate · '+(records.length-count)+' deja existente.');
-  if(open&&target){await verifyOriginal(target);catalogMode=false;selected=target;tab='lyrics';worship=prefs.openInWorship;updateWake()}
+  if(open&&target){await verifyOriginal(target);catalogMode=false;selected=target;tab='lyrics';worship=prefs.openInWorship;recordSongVisit(target);updateWake()}
   render()
  }
  function previewCatalog(id){
@@ -527,17 +608,18 @@ async function boot(){
 }
 window.addEventListener('online',()=>{status();if(state){schedule();loadLibraryIndex(true).then(()=>{if(!busy&&!dialog.open&&!recording&&!player&&!worship&&page==='songs'&&!selected)render()}).catch(report)}else if(C?.current())boot()});window.addEventListener('offline',()=>{onlineVerified=false;status()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateWake();if(state)schedule()}else releaseWake()});
-window.addEventListener('pagehide',()=>{releaseWake();if(recording){recording.discard=true;recording.stream?.getTracks().forEach(t=>t.stop());if(recording.rec?.state==='recording')recording.rec.stop()}});
+window.addEventListener('pagehide',()=>{flushActivitySearch();releaseWake();if(recording){recording.discard=true;recording.stream?.getTracks().forEach(t=>t.stop());if(recording.rec?.state==='recording')recording.rec.stop()}});
 setInterval(()=>{if(initialized&&C?.configured&&state&&!document.hidden&&!dialog.open&&!recording&&!worship&&!player&&!busy&&!pending&&navigator.onLine)sync(false).catch(report)},30000);
 // Navigation state only; song content, recordings and personal data stay in IndexedDB.
 let updateView=globalThis.RUpdate?.takeSnapshot(),updateScroll=null;
 function captureUpdateView(){
  const context=programContext?{programId:programContext.programId,itemId:programContext.itemId}:null;
- return {scope,page,selected,tab,programContext:context,filters:{...filters},historyFilter:{...historyFilter},libraryPage,libraryScroll,filtersExpanded,scroll:Math.max(0,window.scrollY||0)}
+ flushActivitySearch();return {scope,page,selected,tab,programContext:context,filters:{...filters},historyFilter:{...historyFilter},historyTab,activityPage,libraryPage,libraryScroll,filtersExpanded,scroll:Math.max(0,window.scrollY||0)}
 }
 function restoreUpdateView(){
  const v=updateView;updateView=null;if(!v||v.scope!==scope)return false;
  if(Object.prototype.hasOwnProperty.call(names,v.page))page=v.page;
+ if(['performances','visit','search'].includes(v.historyTab))historyTab=v.historyTab;activityPage=Number.isSafeInteger(v.activityPage)&&v.activityPage>=0?v.activityPage:0;
  for(const k of Object.keys(filters))if(typeof v.filters?.[k]===typeof filters[k])filters[k]=v.filters[k];
  for(const k of Object.keys(historyFilter))if(typeof v.historyFilter?.[k]==='string')historyFilter[k]=v.historyFilter[k];
  libraryPage=Number.isSafeInteger(v.libraryPage)&&v.libraryPage>=0?v.libraryPage:0;
