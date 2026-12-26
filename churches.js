@@ -21,10 +21,11 @@
   for(const r of pack?.records||[]){if(c&&norm(r.county)!==c)continue;const hay=norm(label(r));if(!words.every(w=>hay.includes(w)))continue;const score=!words.length?0:norm(r.name)===norm(q)?0:norm(r.locality)===norm(q)?1:hay.includes(norm(q))?2:3;out.push({r,score})}
   out.sort((a,b)=>a.score-b.score||collator.compare(a.r.locality,b.r.locality)||collator.compare(a.r.name,b.r.name));return {count:out.length,rows:out.slice(0,limit).map(x=>x.r)}
  }
+ const revision=globalThis.document?.currentScript?new URL(document.currentScript.src).searchParams.get('v'):'098';
  let seed=null,seedPromise=null,remote=null,remotePromise=null;
  const remoteUrl='https://raw.githubusercontent.com/SimpleJoysAbode/Repertoriu/church-data/churches.json',cacheName='repertoriu-church-directory-v1';
  async function readResponse(response){if(!response?.ok)throw Error('Director indisponibil');const t=await response.text();if(t.length>8000000)throw Error('Director prea mare');return validate(JSON.parse(t))}
- function loadSeed(){if(seed)return Promise.resolve(seed);if(!seedPromise)seedPromise=fetch('./churches-seed.json?v=096',{cache:'no-cache'}).then(readResponse).then(p=>seed=p).catch(e=>{seedPromise=null;throw e});return seedPromise}
+ function loadSeed(){if(seed)return Promise.resolve(seed);if(!seedPromise)seedPromise=fetch('./churches-seed.json?v='+revision,{cache:'no-cache'}).then(readResponse).then(p=>seed=p).catch(e=>{seedPromise=null;throw e});return seedPromise}
  async function loadRemote(){
   if(remote)return remote;if(remotePromise)return remotePromise;
   remotePromise=(async()=>{let cache;try{cache=await caches.open(cacheName)}catch{}
