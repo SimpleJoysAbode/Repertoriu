@@ -202,3 +202,20 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0;padding:0;flex-sh
 @media(max-width:767px){.field-grid{grid-template-columns:minmax(0,1fr)}.filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:768px){.filter-panel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:359px){.history-filters{grid-template-columns:minmax(0,1fr)}}
+
+/* 0.9.4: make the reading mode the obvious primary action. */
+button.worship-enter.primary{width:100%;min-height:54px;padding:9px 13px;gap:12px;justify-content:flex-start;text-align:left;border-radius:9px;margin:5px 0 3px}
+.worship-enter>.icon{width:23px;height:23px;flex:0 0 23px}
+.worship-enter>.icon:last-child{width:17px;height:17px;flex-basis:17px;opacity:.8}
+.worship-entry-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.worship-entry-copy strong{font-size:16px;font-weight:650;line-height:1.15}
+.worship-entry-copy small{font-size:12px;color:inherit;opacity:.86;font-weight:400;line-height:1.2}
+.worship-mode-label{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--secondary);font-size:11px;font-weight:600;letter-spacing:.025em}
+.worship-mode-label .icon{width:13px;height:13px}
+.song-open-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pref-label{font-size:14px;font-weight:550}
+body.worship .worship-toolbar .worship-exit{color:var(--text)}
+@media(min-width:400px) and (max-width:767px){
+ body.worship .worship-toolbar .worship-exit{width:auto;min-width:44px;padding:7px 8px}
+ body.worship .worship-toolbar .worship-exit>span{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+}

@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='repertoriu-shell-static-v0.9.3';
-const ASSETS=['./','./index.html','./style.css?v=093','./config.js?v=093','./text.js?v=093','./model.js?v=093','./store.js?v=093','./cloud.js?v=093','./catalog-shared.js?v=093','./catalog-worker.js?v=093','./catalog.js?v=093','./library.js?v=093','./update.js?v=093','./app.js?v=093','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='repertoriu-shell-static-v0.9.4';
+const ASSETS=['./','./index.html','./style.css?v=094','./config.js?v=094','./text.js?v=094','./model.js?v=094','./store.js?v=094','./cloud.js?v=094','./catalog-shared.js?v=094','./catalog-worker.js?v=094','./catalog.js?v=094','./library.js?v=094','./update.js?v=094','./app.js?v=094','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 const RELEASE=new URL(ASSETS.find(x=>x.startsWith('./app.js?')),self.registration.scope).searchParams.get('v');
 const shellPrefix='repertoriu-shell-',root=new URL('./',self.registration.scope).href;
 const acknowledged=new Map();
