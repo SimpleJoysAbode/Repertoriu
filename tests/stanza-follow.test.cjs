@@ -24,5 +24,5 @@ const noise=F.createSections(blocks);
 assert.equal(noise.consume('discutie fara vreo legatura cu repertoriul',{final:true,now:10000}).index,-1);
 const app=fs.readFileSync('web/app.js','utf8'),sw=fs.readFileSync('web/sw.js','utf8');
 assert.match(app,/F\.createSections\(blocks\)/);assert.match(app,/if\(r\.changed\)move\(r\.index\)/);assert.match(app,/disposeFollow\(\);status\(\)/);assert.match(app,/followView\?\.stop\(\);releaseWake/);
-assert.match(sw,/voice-worker\.js\?v=098/);assert.match(sw,/voice-capture\.js\?v=098/);
+assert.match(sw,/voice-worker\.js\?v=099/);assert.match(sw,/voice-capture\.js\?v=099/);
 console.log('PASS stanza matching, ambiguity, manual control and integration checks');

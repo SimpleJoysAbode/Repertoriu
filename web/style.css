@@ -255,3 +255,7 @@ body.worship .lyricblock[data-follow-section].current-stanza>.label{color:var(--
 body.worship .lyricblock[data-follow-section]:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media(max-width:350px){.follow-position{font-size:12px}.follow-bar{gap:2px}body.worship .worship-toolbar .follow-engine{font-size:11px}}
 @media(prefers-reduced-motion:reduce){body.worship .lyricblock[data-follow-section]{transition:none}}
+
+/* County and locality filters stay usable inside narrow program dialogs. */
+.church-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}.church-filters select{width:100%;min-width:0;min-height:44px}.church-results .church-choice{overflow-wrap:anywhere}
+@media(max-width:480px){.church-filters{grid-template-columns:minmax(0,1fr)}}

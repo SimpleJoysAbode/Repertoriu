@@ -2,7 +2,7 @@
 
 Caiet digital de cântări în limba română. PWA pentru iPhone, iPad, Android și desktop. Proiect personal, fără afiliere corporativă.
 
-**Stare:** versiune 0.9.8, PWA publicată prin GitHub Pages. Sincronizarea privată necesită un proiect Supabase configurat; testarea microfonului pe dispozitive fizice și verificarea RLS rămân necesare.
+**Stare:** versiune 0.9.9, PWA publicată prin GitHub Pages. Sincronizarea privată necesită un proiect Supabase configurat; testarea microfonului pe dispozitive fizice și verificarea RLS rămân necesare.
 
 ## Pornire locală (fără cont, fără cloud)
 Node.js 22+ și Python 3:

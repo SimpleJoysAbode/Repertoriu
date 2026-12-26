@@ -41,3 +41,23 @@ test('church autocomplete fills program location and reuses it',async({page})=>{
  await page.getByRole('button',{name:'Alege biserica',exact:true}).click();
  await expect(page.locator('.church-choice.recent')).toContainText('Zalău');
 });
+
+test('program church selector filters by county and locality and supports manual locations',async({page})=>{
+ await page.route('https://raw.githubusercontent.com/**/church-data/churches.json',r=>r.fulfill({status:404,body:'not available'}));
+ await page.goto('/');
+ await page.locator('#nav').getByRole('button',{name:'Programe',exact:true}).click();
+ await page.getByRole('button',{name:'Program nou',exact:true}).click();
+ await page.getByLabel('Denumire',{exact:true}).fill('Program localitate');
+ await page.getByRole('button',{name:'Alege biserica',exact:true}).click();
+ await page.getByLabel('Județul bisericii').selectOption('Sălaj');
+ await page.getByLabel('Localitatea bisericii').selectOption('Zalău');
+ await expect(page.locator('.church-choice:not(.recent)').filter({hasText:'Betel'})).toBeVisible();
+ await page.locator('.church-choice:not(.recent)').filter({hasText:'Betel'}).click();
+ await expect(page.getByLabel('Biserica / locația',{exact:true})).toHaveValue(/Betel.*Zalău.*Sălaj/);
+ await page.getByRole('button',{name:'Salvează',exact:true}).click();
+ await page.getByRole('button',{name:'Editează',exact:true}).click();
+ await page.getByLabel('Biserica / locația',{exact:true}).fill('Locație neînregistrată');
+ await page.getByRole('button',{name:'Folosește locația introdusă',exact:true}).click();
+ await page.getByRole('button',{name:'Salvează',exact:true}).click();
+ await expect(page.locator('.program-head')).toContainText('Locație neînregistrată');
+});

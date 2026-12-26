@@ -389,7 +389,7 @@ function editSong(s){
  })
 }
 function markSong(s,p,i){showDialog('Marchează ca interpretată',[muted(globalThis.RText.songTitle(s)),dateField('date','Data interpretării',p?.date||M.date()),churchLocationField(p?.location||''),textField('key','Gama interpretată',i?.key||s.key,false,100),area('notes','Observații','',false,20000)],async f=>{await mutate(d=>M.mark(d,s.id,{date:val(f,'date'),location:val(f,'location'),key:val(f,'key'),notes:val(f,'notes'),programId:p?.id,itemId:i?.id}));toast('Interpretare înregistrată.')})}
-function editPerformance(h){showDialog('Editează interpretarea',[dateField('date','Data',h.date),textField('location','Biserica / locația',h.location,true),textField('key','Gamă',h.key,false,100),area('notes','Observații',h.notes,false,20000)],async f=>{await mutate(d=>Object.assign(d.performances.find(x=>x.id===h.id),{date:val(f,'date'),location:val(f,'location'),key:val(f,'key'),notes:val(f,'notes')}))})}
+function editPerformance(h){showDialog('Editează interpretarea',[dateField('date','Data',h.date),churchLocationField(h.location),textField('key','Gamă',h.key,false,100),area('notes','Observații',h.notes,false,20000)],async f=>{await mutate(d=>Object.assign(d.performances.find(x=>x.id===h.id),{date:val(f,'date'),location:val(f,'location'),key:val(f,'key'),notes:val(f,'notes')}))})}
 function removePerformance(h){if(!confirm('Elimini această interpretare din istoric?'))return;return mutate(d=>{d.performances=d.performances.filter(x=>x.id!==h.id)}).then(render)}
 function performanceRow(h,withSong=true){const s=song(h.songId);return node('div','history-row',node('div','grow',withSong&&s?btn(globalThis.RText.songTitle(s),()=>openSong(s.id),'text-link'):node('strong','',withSong?'Cântare':dateText(h.date)),muted((withSong?dateText(h.date)+' · ':'')+h.location+(h.key?' · '+h.key:'')+(h.programId?' · Program':'')),h.notes?node('p','muted',h.notes):null),btn('Editează',()=>editPerformance(h),'small'),btn('Șterge',()=>removePerformance(h),'danger small'))}
 function songHistory(box,s){const rows=state.data.performances.filter(h=>h.songId===s.id).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt).localeCompare(String(a.createdAt)));box.append(pad(bar(node('strong','',rows.length+' interpretări'),node('span','grow'),btn('Adaugă',()=>markSong(s),'primary small'))));if(!rows.length)box.append(empty('Nu există încă interpretări.'));else box.append(...rows.map(h=>performanceRow(h,false)))}
@@ -415,35 +415,37 @@ async function moveItem(id,itemId,delta){await mutate(d=>{const p=prog(id,d),i=p
 function churchLocationField(value=''){
  const R=globalThis.RChurches,loc=input('text',value,'location','Scrie sau caută biserica');loc.required=true;loc.maxLength=400;loc.autocomplete='off';
  const county=select([['','Toate județele'],...R.counties],'');county.setAttribute('aria-label','Județul bisericii');
- const rows=node('div','church-results'),info=muted(''),panel=node('div','church-panel',county,info,rows);panel.hidden=true;panel.id='church-picker-results';
+ const locality=select([['','Toate localitățile']],'');locality.setAttribute('aria-label','Localitatea bisericii');locality.disabled=true;
+ const rows=node('div','church-results'),info=muted(''),panel=node('div','church-panel',node('div','church-filters',county,locality),info,rows);panel.hidden=true;panel.id='church-picker-results';
  const toggle=btn('Alege biserica',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){draw();load()}},'small','search');toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
  const recent=[...state.data.programs,...state.data.performances].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(p=>p.location).filter(Boolean);
- const used=[...new Set(recent)].slice(0,12);let pack=null,loading=false,attempted=false,limit=30,remoteChecked=false;
- function choose(v){loc.value=v;panel.hidden=true;toggle.setAttribute('aria-expanded','false');loc.dispatchEvent(new Event('change',{bubbles:true}));toggle.focus()}
+ const used=[...new Set(recent)].slice(0,12);let pack=null,loading=false,attempted=false,limit=30,remoteChecked=false,query='';
+ function choose(v){loc.value=v;query='';panel.hidden=true;toggle.setAttribute('aria-expanded','false');loc.dispatchEvent(new Event('change',{bubbles:true}));toggle.focus()}
  function draw(){
   rows.replaceChildren();
-  const q=loc.value.trim(),query=R.norm(q),countyValue=county.value;
-  if(!countyValue){const matches=used.filter(v=>!query||query.split(' ').every(w=>R.norm(v).includes(w))).slice(0,5);
+  const q=query.trim(),normalized=R.norm(q),countyValue=county.value,localityValue=locality.value;
+  if(!countyValue&&!localityValue){const matches=used.filter(v=>!normalized||normalized.split(' ').every(w=>R.norm(v).includes(w))).slice(0,5);
    if(matches.length){rows.append(node('div','church-group-label','Locații folosite recent'));for(const v of matches)rows.append(btn(v,()=>choose(v),'church-choice recent'))}}
   if(!pack){info.textContent=loading?'Se încarcă directorul…':'Directorul nu este disponibil momentan. Poți introduce locația manual.';return}
-  const result=R.search(pack,q,countyValue,limit);info.textContent=result.count.toLocaleString('ro-RO')+' rezultate din '+pack.records.length.toLocaleString('ro-RO')+' înregistrări · director incomplet'+(!remoteChecked?' · se verifică sursele naționale…':'');
+  const result=R.search(pack,q,countyValue,limit,localityValue);info.textContent=result.count.toLocaleString('ro-RO')+' rezultate din '+pack.records.length.toLocaleString('ro-RO')+' înregistrări · director incomplet'+(!remoteChecked?' · se verifică sursele naționale…':'');
   if(result.rows.length)rows.append(node('div','church-group-label','Biserici și filiale'));
   for(const r of result.rows){const b=btn('',()=>choose(R.label(r)),'church-choice');b.replaceChildren(node('span','grow',node('strong','',r.name),muted([r.locality,r.county].filter(Boolean).join(' · '))),icon('next'));b.title=pack.sources[r.source]?.label||'Sursă publică';if(r.source==='mf')b.querySelector('.grow').append(muted('Registru fiscal · afiliere neconfirmată'));else if(!pack.sources[r.source]?.official)b.querySelector('.grow').append(muted('Director public · afiliere neconfirmată'));rows.append(b)}
   if(!result.count)rows.append(empty('Nu am găsit biserica. Poți folosi denumirea introdusă.'));
   if(result.count>limit)rows.append(btn('Mai multe rezultate',()=>{limit+=30;draw()},'small'));
   if(q)rows.append(btn('Folosește locația introdusă',()=>choose(q),'small ghost'));
  }
+ function refreshLocalities(){const old=locality.value,choices=R.localities(pack,county.value);locality.replaceChildren(...select([['','Toate localitățile'],...choices],old).children);locality.value=choices.includes(old)?old:'';locality.disabled=!choices.length}
  async function load(){
   if(loading||attempted)return;attempted=true;loading=true;draw();
-  try{pack=R.merge(await R.loadSeed());draw()}catch{}finally{loading=false;draw()}
-  try{const extra=await R.loadRemote();if(extra)pack=R.merge(pack,extra)}catch{}finally{remoteChecked=true;if(panel.isConnected)draw()}
+  try{pack=R.merge(await R.loadSeed());refreshLocalities();draw()}catch{}finally{loading=false;draw()}
+  try{const extra=await R.loadRemote();if(extra){pack=R.merge(pack,extra);refreshLocalities()}}catch{}finally{remoteChecked=true;if(panel.isConnected)draw()}
  }
- loc.addEventListener('input',()=>{panel.hidden=false;toggle.setAttribute('aria-expanded','true');limit=30;draw();load()});
- county.onchange=()=>{limit=30;draw()};
+ loc.addEventListener('input',()=>{query=loc.value;panel.hidden=false;toggle.setAttribute('aria-expanded','true');limit=30;draw();load()});
+ county.onchange=()=>{limit=30;locality.value='';refreshLocalities();draw()};locality.onchange=()=>{limit=30;draw()};
  return node('div','stack compact church-field',label('Biserica / locația',loc),toggle,panel)
 }
 
-function editProgram(p){showDialog(p?'Editează programul':'Program nou',[textField('title','Denumire',p?.title||'',true),dateField('date','Data',p?.date||M.date()),textField('location','Biserica / locația',p?.location||'',true),label('Stare',select(Object.entries(statuses),p?.status||'planned','status')),area('notes','Observații',p?.notes||'',false,20000),muted('Finalizarea programului nu marchează automat cântările. Confirmă individual ce ai cântat.')],async f=>{const v={title:val(f,'title'),date:val(f,'date'),location:val(f,'location'),status:val(f,'status'),notes:val(f,'notes')};await mutate(d=>{if(p)Object.assign(prog(p.id,d),v);else d.programs.push({id:M.id(),...v,items:[]})})})}
+function editProgram(p){showDialog(p?'Editează programul':'Program nou',[textField('title','Denumire',p?.title||'',true),dateField('date','Data',p?.date||M.date()),churchLocationField(p?.location||''),label('Stare',select(Object.entries(statuses),p?.status||'planned','status')),area('notes','Observații',p?.notes||'',false,20000),muted('Finalizarea programului nu marchează automat cântările. Confirmă individual ce ai cântat.')],async f=>{const v={title:val(f,'title'),date:val(f,'date'),location:val(f,'location'),status:val(f,'status'),notes:val(f,'notes')};await mutate(d=>{if(p)Object.assign(prog(p.id,d),v);else d.programs.push({id:M.id(),...v,items:[]})})})}
 function addProgramItem(p){
  const search=input('search','','','Filtrează cântările'),choice=select([['','Alege cântarea']],'','song'),count=muted('');choice.required=true;
  function update(){const all=currentRows({q:search.value,sort:'az'}),old=choice.value,visible=all.slice(0,100);if(old&&!visible.some(s=>s.ref===old)){const match=all.find(s=>s.ref===old);if(match)visible.unshift(match)}choice.replaceChildren(...select([['','Alege cântarea'],...visible.map(s=>[s.ref,(prefs.showNumbers?s.numberLabel+' · ':'')+s.title])],old).children);choice.value=visible.some(s=>s.ref===old)?old:'';count.textContent=all.length>100?'Primele 100 din '+all.length.toLocaleString('ro-RO')+' cântări. Caută pentru a restrânge.':all.length+' cântări disponibile.'}
@@ -585,7 +587,7 @@ function settings(){
  const cloud=surface(pad(node('h2','','Date și acces'),muted(C.configured?'Cont: '+(user?.email||'Autentificat'):'Datele sunt salvate pe acest dispozitiv, în IndexedDB. Nu sunt partajate automat.'),muted(C.configured?'Revizie cloud '+state.revision+' · '+(dirty()?'Modificări locale în așteptare':'Fără modificări locale'):'Mod de evaluare local; fără cont sau sincronizare.'),C.configured?bar(btn('Sincronizează acum',()=>sync(true),'primary'),btn('Deconectare',logout,'danger')):null));
  const b=surface(pad(node('h2','','Backup și recuperare'),muted('Browserul poate elimina stocarea locală. Păstrează periodic un backup într-un loc privat.'),btn('Exportă cântări, programe și istoric',()=>backup(false)),btn('Exportă backup inclusiv audio',()=>backup(true)),!C.configured?btn('Restaurează backup',restoreBackup,'danger'):null));
  const collection=surface(pad(node('h2','','Colecția de cântări'),muted('Biblioteca comună este inclusă automat în Cântări. Importurile și descărcarea offline sunt opționale.'),btn('Administrare colecție',()=>catalogUI.openCatalog()),btn('Actualizează biblioteca comună',async()=>{if(busy)return;await loadLibraryIndex(true);toast('Biblioteca a fost verificată.')})));
- const settingsPage=stack(node('h1','','Setări'),appearance,cloud,b,collection,node('div','version-label','Repertoriu · 0.9.8'));settingsPage.classList.add('settings-page');main.replaceChildren(settingsPage)
+ const settingsPage=stack(node('h1','','Setări'),appearance,cloud,b,collection,node('div','version-label','Repertoriu · 0.9.9'));settingsPage.classList.add('settings-page');main.replaceChildren(settingsPage)
 }
 
 const catalogUI = (function catalogUI(){

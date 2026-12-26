@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='repertoriu-shell-static-v0.9.8';
-const ASSETS=['./','./index.html','./style.css?v=098','./config.js?v=098','./text.js?v=098','./model.js?v=098','./store.js?v=098','./cloud.js?v=098','./catalog-shared.js?v=098','./catalog-worker.js?v=098','./catalog.js?v=098','./library.js?v=098','./update.js?v=098','./activity.js?v=098','./churches.js?v=098','./churches-seed.json?v=098','./follow.js?v=098','./voice.js?v=098','./voice-worker.js?v=098','./voice-capture.js?v=098','./app.js?v=098','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='repertoriu-shell-static-v0.9.9';
+const ASSETS=['./','./index.html','./style.css?v=099','./config.js?v=099','./text.js?v=099','./model.js?v=099','./store.js?v=099','./cloud.js?v=099','./catalog-shared.js?v=099','./catalog-worker.js?v=099','./catalog.js?v=099','./library.js?v=099','./update.js?v=099','./activity.js?v=099','./churches.js?v=099','./churches-seed.json?v=099','./follow.js?v=099','./voice.js?v=099','./voice-worker.js?v=099','./voice-capture.js?v=099','./app.js?v=099','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 const RELEASE=new URL(ASSETS.find(x=>x.startsWith('./app.js?')),self.registration.scope).searchParams.get('v');
 const shellPrefix='repertoriu-shell-',root=new URL('./',self.registration.scope).href;
 const acknowledged=new Map();
