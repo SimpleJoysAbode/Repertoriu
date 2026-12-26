@@ -1,12 +1,12 @@
 {
   "name": "repertoriu",
   "private": true,
-  "version": "0.9.3",
+  "version": "0.9.4",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node tests/model.test.cjs && node tests/static.test.cjs && node tests/catalog.test.cjs && node tests/catalog-shared.test.cjs && node tests/library.test.cjs && node tests/catalog-pack.test.cjs && node tests/text.test.cjs && node tests/search.test.cjs && node tests/title-recovery.test.cjs && node tests/reading.test.cjs && node tests/update.test.cjs",
+    "test": "node tests/model.test.cjs && node tests/static.test.cjs && node tests/catalog.test.cjs && node tests/catalog-shared.test.cjs && node tests/library.test.cjs && node tests/catalog-pack.test.cjs && node tests/text.test.cjs && node tests/search.test.cjs && node tests/title-recovery.test.cjs && node tests/reading.test.cjs && node tests/update.test.cjs && node tests/worship-entry.test.cjs",
     "check": "node --check web/text.js && node --check web/model.js && node --check web/store.js && node --check web/cloud.js && node --check web/catalog-worker.js && node --check web/catalog-shared.js && node --check web/catalog.js && node --check web/library.js && node --check web/update.js && node --check web/app.js && node --check web/sw.js && node --check scripts/build.cjs && npm test",
     "build": "npm run check && node scripts/build.cjs",
     "build:local": "npm run check && node scripts/build.cjs --local",
