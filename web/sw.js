@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='repertoriu-shell-static-v0.9.5';
-const ASSETS=['./','./index.html','./style.css?v=095','./config.js?v=095','./text.js?v=095','./model.js?v=095','./store.js?v=095','./cloud.js?v=095','./catalog-shared.js?v=095','./catalog-worker.js?v=095','./catalog.js?v=095','./library.js?v=095','./update.js?v=095','./app.js?v=095','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='repertoriu-shell-static-v0.9.6';
+const ASSETS=['./','./index.html','./style.css?v=096','./config.js?v=096','./text.js?v=096','./model.js?v=096','./store.js?v=096','./cloud.js?v=096','./catalog-shared.js?v=096','./catalog-worker.js?v=096','./catalog.js?v=096','./library.js?v=096','./update.js?v=096','./activity.js?v=096','./churches.js?v=096','./churches-seed.json?v=096','./app.js?v=096','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 const RELEASE=new URL(ASSETS.find(x=>x.startsWith('./app.js?')),self.registration.scope).searchParams.get('v');
 const shellPrefix='repertoriu-shell-',root=new URL('./',self.registration.scope).href;
 const acknowledged=new Map();
