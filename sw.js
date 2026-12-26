@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='repertoriu-shell-static-v0.9.1';
-const ASSETS=['./','./index.html','./style.css?v=091','./config.js?v=091','./text.js?v=091','./model.js?v=091','./store.js?v=091','./cloud.js?v=091','./catalog-shared.js?v=091','./catalog-worker.js?v=091','./catalog.js?v=091','./library.js?v=091','./app.js?v=091','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='repertoriu-shell-static-v0.9.2';
+const ASSETS=['./','./index.html','./style.css?v=092','./config.js?v=092','./text.js?v=092','./model.js?v=092','./store.js?v=092','./cloud.js?v=092','./catalog-shared.js?v=092','./catalog-worker.js?v=092','./catalog.js?v=092','./library.js?v=092','./app.js?v=092','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('repertoriu-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
