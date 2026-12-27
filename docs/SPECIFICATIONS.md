@@ -1,4 +1,4 @@
-# Repertoriu — specificații produs
+# Laudă — specificații produs
 Status: cerințe inițiale, 25 decembrie 2026. Numele este provizoriu.
 
 ## Scop

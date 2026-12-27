@@ -69,3 +69,6 @@ Directorul național are un import strict al denumirilor fiscale, cu teste sinte
 
 
 0.9.9: Connect the church picker to creation and editing of programs and to editing of performances (previously only marking a performance used the picker). Add county-dependent locality filters, diacritic-insensitive matching, recent locations, a manual fallback, and re-opening a selected location without an exact-label search lock. No changes to lyrics or the catalog index. The public directory is still incomplete; national fiscal import remains unverified.
+
+
+0.9.10: Rebrand to Laudă using the user-approved logo, optimized local PNG assets for header, splash, browser tab, Apple Home Screen and Android (including a separate maskable icon). Preserve PWA id, scope, URL, database and preference keys, backup format and catalog. No lyric changes. The build copies the approved icons rather than generating the old artwork. Theme-specific borders and shadows keep the same unfiltered logo visible on light and dark surfaces. Installed iOS Home Screen icon/title refresh is OS-dependent.

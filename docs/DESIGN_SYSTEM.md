@@ -1,4 +1,4 @@
-# Repertoriu — Design system
+# Laudă — Design system
 
 Adapted from the supplied digital design guidance, not corporate print or slide guidance. Personal application, not PwC-affiliated. Do not copy corporate logos, proprietary imagery, fonts or the supplied archive into the repository.
 
@@ -14,3 +14,7 @@ Library: compact numbered rows, title, key, categories; search and filters. Song
 
 ## Status
 Proposed adaptation pending visual review. Neutral accent replaces corporate orange to satisfy user preference. No corporate assets uploaded. Implementation and device testing remain pending.
+
+
+## Identitate vizuală
+Logo-ul aprobat (carte deschisă, cheie sol și porumbel) se folosește fără text în imagine. Numele Laudă apare separat, în text nativ, cu contrast adaptat temei. Culorile imaginii nu se inversează și nu se filtrează. Conturul discret și umbra se adaptează temelor luminoasă și întunecată. Pictogramele locale PNG sunt incluse în cache, inclusiv varianta Android maskable și pictograma Apple de 180 px.
