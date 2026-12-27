@@ -259,3 +259,14 @@ body.worship .lyricblock[data-follow-section]:focus-visible{outline:2px solid va
 /* County and locality filters stay usable inside narrow program dialogs. */
 .church-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}.church-filters select{width:100%;min-width:0;min-height:44px}.church-results .church-choice{overflow-wrap:anywhere}
 @media(max-width:480px){.church-filters{grid-template-columns:minmax(0,1fr)}}
+
+/* Lauda brand: approved artwork remains unchanged in both themes. */
+:root{--brand-ring:rgba(14,42,73,.16);--brand-shadow:0 2px 6px rgba(9,27,48,.16)}
+:root[data-theme=dark]{--brand-ring:rgba(179,207,237,.28);--brand-shadow:0 2px 8px rgba(0,0,0,.36)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--brand-ring:rgba(179,207,237,.28);--brand-shadow:0 2px 8px rgba(0,0,0,.36)}}
+.brand{color:var(--text)}
+.brand img,.startup-brand img{display:block;object-fit:contain;background:#06172e;outline:1px solid var(--brand-ring);outline-offset:0;box-shadow:var(--brand-shadow);flex-shrink:0;filter:none}
+.brand img{width:34px;height:34px;border-radius:8px}
+.startup-brand img{width:104px;height:104px;border-radius:24px;margin-bottom:5px}
+.startup-brand h1{color:var(--text)}
+@media(max-width:480px){.brand img{width:32px;height:32px;border-radius:7px}}

@@ -1,6 +1,6 @@
 {
-  "name": "Repertoriu",
-  "short_name": "Repertoriu",
+  "name": "Laudă",
+  "short_name": "Laudă",
   "lang": "ro",
   "id": "./",
   "start_url": "./",
@@ -10,22 +10,23 @@
   "theme_color": "#F5F7F8",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=100",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=100",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "icon-maskable.png?v=100",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "Cântări creștine, programe și închinare."
 }
