@@ -270,3 +270,12 @@ body.worship .lyricblock[data-follow-section]:focus-visible{outline:2px solid va
 .startup-brand img{width:104px;height:104px;border-radius:24px;margin-bottom:5px}
 .startup-brand h1{color:var(--text)}
 @media(max-width:480px){.brand img{width:32px;height:32px;border-radius:7px}}
+
+/* Live audio diagnostics and focused stanza view. */
+.follow-diagnostic-line{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;min-width:0;font-size:11px;color:var(--secondary)}
+.follow-meter{width:64px;height:9px;accent-color:var(--accent);flex:none}
+.follow-signal-text{max-width:100%;overflow-wrap:anywhere}
+body.worship .worship-toolbar .follow-diagnostic-button,body.worship .worship-toolbar .follow-focus{font-size:11px;min-height:44px;padding:3px 6px}
+.follow-diagnostic-details{padding:7px 9px;background:var(--soft);border-radius:8px;max-height:25dvh;overflow:auto}
+.follow-diagnostic-text{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:var(--text)}
+body.worship .lyricblock[data-follow-section].current-stanza{box-shadow:0 0 0 2px var(--accent);background:var(--soft);padding:12px 8px}
