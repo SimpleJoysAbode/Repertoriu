@@ -15,7 +15,7 @@ async function main(){
  }
  class Worker{constructor(){worker=this}postMessage(m){this.last=m}terminate(){this.terminated=true}}
  class SpeechRecognition{constructor(){recognizer=this}start(){this.onstart()}abort(){this.aborted=true}}
- const sandbox={document:{currentScript:{src:'https://example.test/voice.js?v=098'},hidden:false},URL,Worker,WebAssembly,AudioContext,SpeechRecognition,navigator:{mediaDevices:{getUserMedia:()=>new Promise(r=>permissionResolve=r)}},setTimeout:()=>1,clearTimeout(){}};
+ const sandbox={document:{currentScript:{src:'https://example.test/voice.js?v=101'},hidden:false},URL,Worker,WebAssembly,AudioContext,SpeechRecognition,navigator:{mediaDevices:{getUserMedia:()=>new Promise(r=>permissionResolve=r)}},setTimeout:()=>1,clearTimeout(){}};
  vm.runInNewContext(code,sandbox);
  const voice=sandbox.RVoice.create({transcript:(t,m)=>transcripts.push([t,m.final])});
  const flush=()=>new Promise(r=>setImmediate(r));

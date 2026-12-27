@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='repertoriu-shell-static-v0.9.10';
-const ASSETS=['./','./index.html','./style.css?v=100','./config.js?v=100','./text.js?v=100','./model.js?v=100','./store.js?v=100','./cloud.js?v=100','./catalog-shared.js?v=100','./catalog-worker.js?v=100','./catalog.js?v=100','./library.js?v=100','./update.js?v=100','./activity.js?v=100','./churches.js?v=100','./churches-seed.json?v=100','./follow.js?v=100','./voice.js?v=100','./voice-worker.js?v=100','./voice-capture.js?v=100','./app.js?v=100','./manifest.webmanifest','./manifest.webmanifest?v=100','./icon.svg','./icon-192.png','./icon-512.png','./icon-32.png?v=100','./icon-180.png?v=100','./icon-192.png?v=100','./icon-512.png?v=100','./icon-maskable.png?v=100'];
+const CACHE='repertoriu-shell-static-v0.9.11';
+const ASSETS=['./','./index.html','./style.css?v=101','./config.js?v=101','./text.js?v=101','./model.js?v=101','./store.js?v=101','./cloud.js?v=101','./catalog-shared.js?v=101','./catalog-worker.js?v=101','./catalog.js?v=101','./library.js?v=101','./update.js?v=101','./activity.js?v=101','./churches.js?v=101','./churches-seed.json?v=101','./follow.js?v=101','./voice.js?v=101','./voice-worker.js?v=101','./voice-capture.js?v=101','./app.js?v=101','./manifest.webmanifest','./manifest.webmanifest?v=101','./icon.svg','./icon-192.png','./icon-512.png','./icon-32.png?v=101','./icon-180.png?v=101','./icon-192.png?v=101','./icon-512.png?v=101','./icon-maskable.png?v=101'];
 const RELEASE=new URL(ASSETS.find(x=>x.startsWith('./app.js?')),self.registration.scope).searchParams.get('v');
 const shellPrefix='repertoriu-shell-',root=new URL('./',self.registration.scope).href;
 const acknowledged=new Map();

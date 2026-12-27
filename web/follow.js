@@ -86,63 +86,65 @@
    if(count>1)return null
   }return null
  }
- // Compare token sequences with at most one recognition error. Require
- // several distinctive exact anchors, and retain all plausible sections.
- function alignOne(a,b){
-  if(Math.abs(a.length-b.length)>1)return 0;
-  let i=0,j=0,errors=0;const anchors=new Set();
-  while(i<a.length&&j<b.length){
-   if(a[i]===b[j]){if(informative(a[i]))anchors.add(a[i]);i++;j++;continue}
-   if(++errors>1)return 0;
-   if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
-  }
-  errors+=a.length-i+b.length-j;
-  return errors<=1?anchors.size:0
- }
- function sectionCandidates(model,transcript){
-  const ts=words(transcript).slice(-18);if(ts.length<3||info(ts)<2)return null;
-  let exact=null;
-  for(let n=Math.min(10,ts.length);n>=3;n--)for(let trim=0;trim<=1;trim++){
-   if(ts.length<n+trim)continue;
-   const part=ts.slice(ts.length-trim-n,ts.length-trim),key=part.join(' '),hits=model.index.get(key);
-   if(hits?.length){const c={hits,key,n,distinct:info(part),exact:true,trim};
-    if(!trim&&n>=5&&(!exact||n>=exact.n))return c;if(!exact)exact=c}
-  }
-  for(let n=Math.min(9,ts.length);n>=5;n--){
-   const part=ts.slice(-n),distinct=info(part);if(distinct<3)continue;
-   const hits=new Map();
-   for(const len of [n,n-1,n+1])for(const w of model.windows.get(len)||[]){
-    const anchors=alignOne(part,w.tokens);if(anchors>=3)hits.set(w.line,Math.max(anchors,hits.get(w.line)||0))
+ // Match recent recognized words against entire lyric sections, not lines.
+ const anchorWord=t=>t.length>=3&&!/^\d+$/.test(t)&&(!common.has(t)||['isus','domnul','dumnezeu'].includes(t));
+ function vocalWords(text){return words(text).map(t=>t.replace(/(.)\1{2,}/gu,'$1')).filter(Boolean)}
+ function sectionEvidence(tokens,ts,frequency,count){
+  const n=ts.length,m=tokens.length;if(n<2||m<2)return null;
+  const w=t=>anchorWord(t)?(1.55+.65*(1-(frequency.get(t)||1)/Math.max(1,count))):.45;
+  let previous=Array(m+1).fill(null),best=null;
+  const choose=(a,b)=>!a||b&&b.score>a.score?b:a;
+  for(let i=1;i<=n;i++){
+   const row=Array(m+1).fill(null),t=ts[i-1];
+   for(let j=1;j<=m;j++){
+    const v=tokens[j-1],exact=t===v,close=!exact&&editOne(t,v),weight=exact?w(v):close&&anchorWord(v)?w(v)*.48:-1.35;
+    const p=previous[j-1];
+    let d=exact||close?{score:weight,anchors:exact&&anchorWord(v)?[v]:[],matches:exact?1:0,near:close?1:0,errors:0,steps:1,start:i,end:i}:null;
+    if(p){let q={score:p.score+weight,anchors:exact&&anchorWord(v)&&!p.anchors.includes(v)?[...p.anchors,v]:p.anchors,matches:p.matches+(exact?1:0),near:p.near+(close?1:0),errors:p.errors+(!exact&&!close?1:0),steps:p.steps+1,start:p.start,end:i};if(q.score>0)d=choose(d,q)}
+    const insertion=previous[j];if(insertion&&insertion.score>.9)d=choose(d,{...insertion,score:insertion.score-.9,errors:insertion.errors+1,steps:insertion.steps+1});
+    const deletion=row[j-1];if(deletion&&deletion.score>.9)d=choose(d,{...deletion,score:deletion.score-.9,errors:deletion.errors+1,steps:deletion.steps+1});
+    row[j]=d;
+    if(!d||!exact&&!close||d.anchors.length<2||d.matches<2||d.matches+d.near<3||d.errors>Math.max(2,Math.floor(d.matches*.55)))continue;
+    const trailing=n-i;if(trailing>5)continue;
+    const evidence={...d,score:d.score*(1-.085*trailing),trailing,key:ts.slice(d.start-1,i).join(' ')};
+    if(!best||evidence.score>best.score)best=evidence;
    }
-   if(hits.size&&(!exact||n>=exact.n)){return {hits:[...hits.keys()],key:part.join(' '),n,distinct,exact:false,trim:0,anchors:Math.max(...hits.values())}}
+   previous=row;
   }
-  return exact
+  return best
  }
- // A section is the only public position. Match phrases across its line boundaries,
- // but never expose an individual lyric line as the selected reading position.
  function createSections(blocks){
-  const sections=blocks.map((b,i)=>({index:i,label:b.label|| (b.type==='chorus'?'Refren':'Strofa '+(i+1)),text:b.lines.join('\n')}));
-  const model=compile(blocks.map(b=>({...b,lines:[b.lines.join(' ')]})));
+  let verse=0;
+  const sections=blocks.map((b,i)=>{if(b.type!=='chorus')verse++;return {index:i,label:b.label||(b.type==='chorus'?'Refren':'Strofa '+verse),text:b.lines.join('\n')}});
+  const tokens=sections.map(s=>vocalWords(s.text).slice(0,2500)),frequency=new Map();
+  for(const a of tokens)for(const t of new Set(a))frequency.set(t,(frequency.get(t)||0)+1);
   let current=-1,pending=null,holdUntil=0,lastAccepted='',lastAt=0;
-  function select(i,now=Date.now()){if(!Number.isInteger(i)||i<0||i>=sections.length)return null;current=i;pending=null;holdUntil=now+3500;lastAccepted='';return i}
-  function hold(now=Date.now(),ms=5500){holdUntil=Math.max(holdUntil,now+ms);pending=null}
+  function select(i,now=Date.now()){if(!Number.isInteger(i)||i<0||i>=sections.length)return null;current=i;pending=null;holdUntil=now+2500;lastAccepted='';return i}
+  function hold(now=Date.now(),ms=2800){holdUntil=Math.max(holdUntil,now+ms);pending=null}
   function consume(text,{final=false,now=Date.now()}={}){
    const unchanged=kind=>({kind,index:current,changed:false});
    if(now<holdUntil)return unchanged('held');
-   const c=sectionCandidates(model,text);
-   if(!c){pending=null;return unchanged('unmatched')}
-   const hits=[...new Set(c.hits.map(i=>model.lines[i]?.block).filter(Number.isInteger))];
-   if(hits.length!==1){pending=null;return unchanged(hits.includes(current)?'matched':'ambiguous')}
-   const hit=hits[0];
-   if(hit===current){pending=null;return unchanged('matched')}
-   if(c.key===lastAccepted&&now-lastAt<4000)return unchanged('held');
-   const confirmed=pending?.index===hit&&pending.key!==c.key&&now-pending.at<12000;
-   const strong=c.exact&&!c.trim&&c.n>=5&&c.distinct>=3;
-   const moderate=c.exact&&!c.trim&&c.n>=4&&c.distinct>=2;
-   const robustFuzzy=!c.exact&&c.n>=6&&c.anchors>=4&&final;
-   const accept=strong||robustFuzzy||confirmed&&((c.exact&&c.n>=3)||c.n>=5)||moderate&&final&&(current<0||hit===current+1);
-   if(!accept){pending={index:hit,key:c.key,at:now};return unchanged('candidate')}
-   current=hit;pending=null;lastAccepted=c.key;lastAt=now;return {kind:'matched',index:current,changed:true}
+   const ts=vocalWords(text).slice(-24);if(ts.length<3){pending=null;return unchanged('unmatched')}
+   const hits=[];for(let i=0;i<tokens.length;i++){const evidence=sectionEvidence(tokens[i],ts,frequency,sections.length);if(evidence)hits.push({...evidence,index:i})}
+   hits.sort((a,b)=>b.score-a.score||a.trailing-b.trailing);
+   if(!hits.length){pending=null;return unchanged('unmatched')}
+   let hit=hits[0],other=hits[1];
+   // A newly sung phrase should outrank older words in an overlapping window.
+   if(hit.index===current){const newer=hits.find(x=>x.index!==current&&x.trailing<=1&&x.end>hit.end&&x.anchors.length>=2&&x.matches>=3&&x.score>=4.1);
+    if(newer){const rival=hits.find(x=>x.index!==current&&x.index!==newer.index&&x.end>=newer.end-1&&x.score>=newer.score*.86);
+     if(!rival&&hit.trailing>=2){other=null;hit=newer}}
+   }
+   const margin=other?hit.score-other.score:hit.score;
+   if(other&&margin<Math.max(.9,hit.score*.14)){pending=null;return unchanged(hit.index===current||other.index===current?'matched':'ambiguous')}
+   if(hit.index===current){pending=null;return unchanged('matched')}
+   if(hit.key===lastAccepted&&now-lastAt<4000)return unchanged('held');
+   const confirmed=pending?.index===hit.index&&now-pending.at<10000&&pending.key!==hit.key;
+   const clean=hit.errors===0&&hit.near===0;
+   const strong=hit.anchors.length>=3&&hit.matches>=4&&hit.score>=5.8;
+   const short=hit.anchors.length>=2&&hit.matches>=3&&hit.score>=4.1&&hit.trailing<=2;
+   const accept=strong||short&&(final&&(clean||hit.matches>=4||hit.anchors.length>=3&&hit.score>=4.8)||confirmed)||confirmed&&hit.matches>=3&&hit.score>=3.8;
+   if(!accept){pending={index:hit.index,key:hit.key,at:now};return unchanged('candidate')}
+   current=hit.index;pending=null;lastAccepted=hit.key;lastAt=now;return {kind:'matched',index:current,changed:true};
   }
   return {sections,consume,select,hold,get index(){return current}}
  }

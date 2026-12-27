@@ -72,3 +72,6 @@ Directorul național are un import strict al denumirilor fiscale, cu teste sinte
 
 
 0.9.10: Rebrand to Laudă using the user-approved logo, optimized local PNG assets for header, splash, browser tab, Apple Home Screen and Android (including a separate maskable icon). Preserve PWA id, scope, URL, database and preference keys, backup format and catalog. No lyric changes. The build copies the approved icons rather than generating the old artwork. Theme-specific borders and shadows keep the same unfiltered logo visible on light and dark surfaces. Installed iOS Home Screen icon/title refresh is OS-dependent.
+
+
+0.9.11: Distinguish microphone permission, actual captured PCM samples, transcription results and matched stanza. Use audio-signal meter, local capture watchdog and automatic compatibility processor fallback, shorter overlapping inference windows, and on-demand volatile transcript diagnostics. Match recent sung words with tolerant alignment and ambiguity checks. Focus the matched stanza with an option to show all sections. Simulated tests cannot establish accuracy with actual sung audio or physical iOS devices. No lyrics, catalog or user-data changes.
