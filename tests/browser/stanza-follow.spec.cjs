@@ -42,3 +42,26 @@ test('follow highlights a whole stanza, stays still within it and releases micro
  await expect.poll(()=>page.evaluate(()=>window.recognitionAborted)).toBe(true);
  await expect(page.locator('.stanza-follow')).toHaveCount(0);
 });
+
+test('worship lyrics scroll inside their own viewport in landscape without entering toolbar',async({page})=>{
+ await page.setViewportSize({width:1024,height:768});
+ await page.goto('/');
+ await page.getByRole('button',{name:'Adaugă',exact:true}).click();
+ await page.getByLabel('Titlu',{exact:true}).fill('Test zonă de derulare');
+ await page.locator('textarea[name=lyrics]').fill(Array.from({length:14},(_,i)=>'[Strofa '+(i+1)+']\nCuvinte distincte pentru strofa '+(i+1)+'\nUn vers suficient de lung pentru afișare\nAl treilea vers pentru verificare').join('\n\n'));
+ await page.getByRole('button',{name:'Salvează',exact:true}).click();
+ await page.getByRole('button',{name:'Mod slujbă',exact:true}).click();
+ const reader=page.locator('.worship-scroll');
+ await expect(reader).toBeVisible();
+ await expect(page.locator('html')).toHaveClass(/worship-active/);
+ const before=await page.locator('.worship-toolbar').boundingBox();
+ const range=await reader.evaluate(e=>e.scrollHeight-e.clientHeight);expect(range).toBeGreaterThan(100);
+ await reader.evaluate(e=>e.scrollTop=500);
+ await expect.poll(()=>reader.evaluate(e=>e.scrollTop)).toBeGreaterThan(100);
+ const after=await page.locator('.worship-toolbar').boundingBox();
+ expect(Math.abs(after.y-before.y)).toBeLessThan(2);
+ expect(await page.evaluate(()=>window.scrollY)).toBe(0);
+ const b=await reader.boundingBox();expect(b.y).toBeGreaterThanOrEqual(after.y+after.height-1);
+ await page.getByRole('button',{name:'Ieși din mod slujbă',exact:true}).click();
+ await expect(page.locator('html')).not.toHaveClass(/worship-active/);
+});

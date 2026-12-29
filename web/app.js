@@ -9,7 +9,7 @@ let followView=null;
 let updateTasks=0,historyTab='performances',activityPage=0,activitySearchTimer=null,lastSearchSignature='';
 let state=null,scope=null,libraryId=null,user=null,busy=false,pending=null,initialized=false,onlineVerified=false,saveTimer=null,toastTimer=null,player=null,recording=null,wake=null;
 let page='songs',selected=null,tab='lyrics',worship=false,programContext=null,filters={q:'',searchScope:'all',category:'',key:'',sort:'az',favorite:false,learn:false,archived:false},historyFilter={q:'',location:'',from:'',to:'',category:''};
-let prefs={font:22,chords:false,theme:'light',showNumbers:false,worshipFont:28,keepAwake:false,openInWorship:false,voiceEngine:'local'};try{Object.assign(prefs,JSON.parse(localStorage.getItem('repertoriu-preferences')||'{}'))}catch{}prefs.font=Math.min(42,Math.max(14,Number(prefs.font)||22));prefs.chords=prefs.chords===true;prefs.showNumbers=prefs.showNumbers===true;prefs.keepAwake=prefs.keepAwake===true;prefs.openInWorship=prefs.openInWorship===true;if(!['local','browser'].includes(prefs.voiceEngine))prefs.voiceEngine='local';prefs.worshipFont=Math.min(64,Math.max(14,Number(prefs.worshipFont)||28));if(!['light','dark','system'].includes(prefs.theme))prefs.theme='light';
+let prefs={font:22,chords:false,theme:'light',showNumbers:false,worshipFont:28,keepAwake:false,openInWorship:false,voiceEngine:'local',voiceModel:'base'};try{Object.assign(prefs,JSON.parse(localStorage.getItem('repertoriu-preferences')||'{}'))}catch{}prefs.font=Math.min(42,Math.max(14,Number(prefs.font)||22));prefs.chords=prefs.chords===true;prefs.showNumbers=prefs.showNumbers===true;prefs.keepAwake=prefs.keepAwake===true;prefs.openInWorship=prefs.openInWorship===true;if(!['local','browser'].includes(prefs.voiceEngine))prefs.voiceEngine='local';if(!['base','tiny'].includes(prefs.voiceModel))prefs.voiceModel='base';prefs.worshipFont=Math.min(64,Math.max(14,Number(prefs.worshipFont)||28));if(!['light','dark','system'].includes(prefs.theme))prefs.theme='light';
 function setPrefs(){document.documentElement.dataset.theme=prefs.theme;const dark=prefs.theme==='dark'||prefs.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#292d29':'#ffffff');try{localStorage.setItem('repertoriu-preferences',JSON.stringify(prefs))}catch{}}
 setPrefs();
 const names={songs:'Cântări',programs:'Programe',history:'Istoric',settings:'Setări'};
@@ -139,7 +139,7 @@ function resolveConflict(p){
 function disposeFollow(){const view=followView;followView=null;view?.close()}
 function render(){
  disposeFollow();status();if(!state){showLogin();return}
- document.body.classList.toggle('worship',worship);nav.hidden=worship;$('shell').classList.toggle('no-nav',worship);$('brand-note').textContent=C.configured?'Bibliotecă privată':'Bibliotecă locală';
+ document.body.classList.toggle('worship',worship);document.documentElement.classList.toggle('worship-active',worship);nav.hidden=worship;$('shell').classList.toggle('no-nav',worship);$('brand-note').textContent=C.configured?'Bibliotecă privată':'Bibliotecă locală';
  nav.replaceChildren(...Object.entries(names).map(([v,n])=>{const b=btn(n,()=>go(v),page===v?'active':'',v);b.setAttribute('aria-label',n);if(page===v)b.setAttribute('aria-current','page');return b}));
  if(page==='songs'){if(catalogUI.mode&&!selected&&!worship)catalogUI.catalogView();else library()}else if(page==='programs')programs();else if(page==='history')history();else settings();
  paintWake();
@@ -293,8 +293,8 @@ function stanzaFollower(blocks,lyric,toolbar){
  previous.setAttribute('aria-label','Strofa anterioară');next.setAttribute('aria-label','Strofa următoare');
  const microphone=btn('Microfon',toggleMic,'small follow-mic','mic');
  const engineButton=btn('Motor',()=>{optionsOpen=!optionsOpen;paint()},'ghost small follow-engine');
- const localButton=btn('Model local',()=>choose('local'),'small'),browserButton=btn('Motor browser',()=>choose('browser'),'small');
- localButton.disabled=!capability.local;browserButton.disabled=!capability.browser;
+ const localButton=btn('Local precis',()=>choose('local','base'),'small'),fastButton=btn('Local rapid',()=>choose('local','tiny'),'small'),browserButton=btn('Motor browser',()=>choose('browser'),'small');
+ localButton.disabled=fastButton.disabled=!capability.local;browserButton.disabled=!capability.browser;
  const focusButton=btn('Toate strofele',()=>{focusCurrent=!focusCurrent;paint()},'ghost small follow-focus');
  const diagButton=btn('Verificare',()=>{diagOpen=!diagOpen;paint()},'ghost small follow-diagnostic-button');
  const signal=node('meter','follow-meter');signal.min=0;signal.max=1;signal.value=0;signal.setAttribute('aria-label','Nivelul semnalului audio');
@@ -302,7 +302,7 @@ function stanzaFollower(blocks,lyric,toolbar){
  const diagnosticLine=node('div','follow-diagnostic-line',signal,signalText,diagButton,focusButton);
  const diagnosticText=node('div','follow-diagnostic-text');
  const details=node('div','follow-diagnostic-details',diagnosticText);
- const options=node('div','follow-options',bar(localButton,browserButton),muted('Local: modelul se pregătește automat, fără instalare, și procesează audio pe dispozitiv. Motor browser: audio poate fi procesat de serviciul furnizorului. Nu se salvează înregistrări.'));
+ const options=node('div','follow-options',bar(localButton,fastButton,browserButton),muted('Local precis: model multilingv mai mare. Local rapid: model mai mic. Ambele procesează audio pe dispozitiv, fără instalare separată. Motor browser: audio poate fi procesat de furnizor. Nu se salvează înregistrări.'));
  const root=node('div','stanza-follow',node('div','follow-bar',previous,position,next,microphone,engineButton),statusText,diagnosticLine,details,options);
  function listening(){return ['preparing','starting','listening'].includes(phase)}
  function paint(){
@@ -316,7 +316,7 @@ function stanzaFollower(blocks,lyric,toolbar){
   microphone.setAttribute('aria-label',running?'Oprește urmărirea vocală':'Pornește urmărirea vocală');
   microphone.setAttribute('aria-pressed',String(running));microphone.dataset.phase=phase;
   engineButton.disabled=running;engineButton.setAttribute('aria-expanded',String(optionsOpen&&!running));engineButton.setAttribute('aria-label',engine==='local'?'Motor vocal: local':engine==='browser'?'Motor vocal: browser':'Alege motorul vocal');
-  localButton.setAttribute('aria-pressed',String(engine==='local'));browserButton.setAttribute('aria-pressed',String(engine==='browser'));
+  localButton.setAttribute('aria-pressed',String(engine==='local'&&prefs.voiceModel==='base'));fastButton.setAttribute('aria-pressed',String(engine==='local'&&prefs.voiceModel==='tiny'));browserButton.setAttribute('aria-pressed',String(engine==='browser'));
   options.hidden=!optionsOpen||running;
   statusText.textContent=[message,phase==='listening'?matching:''].filter(Boolean).join(' · ');
   statusText.hidden=!statusText.textContent;
@@ -333,15 +333,14 @@ function stanzaFollower(blocks,lyric,toolbar){
   signal.hidden=diag.mode!=='local';signal.value=Math.min(1,Math.sqrt(Math.max(0,diag.level||0))*3);
   const stage=diag.stage;signalText.textContent=({
    'waiting-audio':'Aștept semnal','signal':'Semnal audio primit','quiet':'Semnal slab / liniște','decoding':'Analizez sunetul','slow':'Recunoaștere lentă','recognized':'Cuvinte recunoscute','no-words':'Fără cuvinte recunoscute','capture-fallback':'Captare compatibilă','browser-audio':'Microfon deschis','browser-sound':'Sunet detectat','stopped':'Oprit','error':'Problemă de captare sau analiză'}[stage]||'Aștept semnal');
-  const data=diag.mode==='local'?`Audio primit: ${((diag.received||0)/16000).toFixed(1)} s · Analize: ${diag.decoded||0} · Cu text: ${diag.nonempty||0}`:`Motor browser · Rezultate: ${diag.decoded||0}`;
+  const data=diag.mode==='local'?`Model: ${diag.model==='base'?'precis':diag.model==='tiny'?'rapid':'local'} · Audio primit: ${((diag.received||0)/16000).toFixed(1)} s · Analize: ${diag.decoded||0} · Cu text: ${diag.nonempty||0}`:`Motor browser · Rezultate: ${diag.decoded||0}`;
   diagnosticText.textContent=data+(lastLatency!==null?' · Ultima analiză: '+(lastLatency/1000).toFixed(1)+' s':'')+'\nUltimele cuvinte: '+(lastText||'—')+'\n'+(matching||'Nicio strofă confirmată încă.');
  }
  function move(index,scroll=true){
   if(!alive||index<0||index>=blocks.length)return;
   const changed=active!==index;active=index;paint();
   if(scroll&&changed){const el=lyric.querySelector('[data-follow-section="'+index+'"]');if(el){
-    el.style.scrollMarginTop=(toolbar.getBoundingClientRect().height+12)+'px';
-    el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    const scroller=lyric.closest('.worship-scroll');if(scroller){const y=el.getBoundingClientRect().top-scroller.getBoundingClientRect().top+scroller.scrollTop-12;scroller.scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}else el.scrollIntoView({block:'start',behavior:'smooth'})
   }}
  }
  function manual(index){if(matcher.select(index)===null)return;matching='Poziție aleasă manual';move(index)}
@@ -352,14 +351,14 @@ function stanzaFollower(blocks,lyric,toolbar){
   if(r.kind==='matched'&&r.index>=0)matched=true;
   if(r.changed)move(r.index);else paint()
  }});
- function choose(value){
-  if(listening()||!capability[value])return;voice.stop('');engine=value;prefs.voiceEngine=value;setPrefs();optionsOpen=false;matching='';
-  if(value==='local')voice.startLocal();else voice.startBrowser();paint()
+ function choose(value,model='base'){
+  if(listening()||!capability[value])return;voice.stop('');engine=value;prefs.voiceEngine=value;if(value==='local')prefs.voiceModel=model;setPrefs();optionsOpen=false;matching='';
+  if(value==='local')voice.startLocal(prefs.voiceModel);else voice.startBrowser();paint()
  }
  function toggleMic(){
   if(listening()){voice.stop();return}
   diag=null;lastText='';lastLatency=null;matched=false;matching='';
-  if(engine==='local'){voice.startLocal();return}
+  if(engine==='local'){voice.startLocal(prefs.voiceModel);return}
   if(engine==='browser'){voice.startBrowser();return}
   optionsOpen=true;message=capability.local||capability.browser?'Alege motorul de recunoaștere. Motorul browserului poate procesa audio prin serviciul furnizorului.':'Microfonul nu este disponibil aici. Folosește săgețile sau atinge o strofă.';paint()
  }
@@ -392,7 +391,7 @@ function lyricsView(box,s,p,i){
  }
  function draw(){lyric.replaceChildren();let verse=0;for(const [idx,b] of blocks.entries()){if(b.type==='verse')verse++;const block=node('section','lyricblock'+(b.type==='chorus'?' chorus':''),node('div','label',b.label||(b.type==='chorus'?'Refren':'Strofa '+verse)));if(worship){block.dataset.followSection=String(idx);block.tabIndex=0;block.setAttribute('aria-label',b.label||(b.type==='chorus'?'Refren':'Strofa '+verse));block.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();block.click()}})}for(const line of b.lines)block.append(line.trim()?lineNode(line):node('div','lyricgap'));lyric.append(block)}adjust();follower?.paint()}
 
- draw();if(worship){if(blocks.length&&globalThis.RFollow&&globalThis.RVoice){follower=stanzaFollower(blocks,lyric,controls);followView=follower;controls.append(follower.root)}box.prepend(controls);box.append(lyric)}else box.append(controls,lyric);
+ draw();if(worship){if(blocks.length&&globalThis.RFollow&&globalThis.RVoice){follower=stanzaFollower(blocks,lyric,controls);followView=follower;controls.append(follower.root)}box.classList.add('worship-sheet');const scroll=node('div','worship-scroll');scroll.setAttribute('aria-label','Versuri');scroll.tabIndex=0;scroll.append(...box.childNodes,lyric);box.append(controls,scroll)}else box.append(controls,lyric);
  if(!worship){if(s.notes)box.append(node('p','note','Notițe: '+s.notes));const marked=p&&i?markFor(p,i):null;const mark=btn(marked?'Interpretată':'Marchează ca interpretată',()=>marked?editPerformance(marked):markSong(s,p,i),'primary','check');if(p?.status==='cancelled')mark.disabled=true;box.append(pad(mark))}
 }
 function editSong(s){
@@ -610,7 +609,8 @@ function settings(){
  const cloud=surface(pad(node('h2','','Date și acces'),muted(C.configured?'Cont: '+(user?.email||'Autentificat'):'Datele sunt salvate pe acest dispozitiv, în IndexedDB. Nu sunt partajate automat.'),muted(C.configured?'Revizie cloud '+state.revision+' · '+(dirty()?'Modificări locale în așteptare':'Fără modificări locale'):'Mod de evaluare local; fără cont sau sincronizare.'),C.configured?bar(btn('Sincronizează acum',()=>sync(true),'primary'),btn('Deconectare',logout,'danger')):null));
  const b=surface(pad(node('h2','','Backup și recuperare'),muted('Browserul poate elimina stocarea locală. Păstrează periodic un backup într-un loc privat.'),btn('Exportă cântări, programe și istoric',()=>backup(false)),btn('Exportă backup inclusiv audio',()=>backup(true)),!C.configured?btn('Restaurează backup',restoreBackup,'danger'):null));
  const collection=surface(pad(node('h2','','Colecția de cântări'),muted('Biblioteca comună este inclusă automat în Cântări. Importurile și descărcarea offline sunt opționale.'),btn('Administrare colecție',()=>catalogUI.openCatalog()),btn('Actualizează biblioteca comună',async()=>{if(busy)return;await loadLibraryIndex(true);toast('Biblioteca a fost verificată.')})));
- const settingsPage=stack(node('h1','','Setări'),appearance,cloud,b,collection,node('div','version-label','Laudă · 0.9.11'));settingsPage.classList.add('settings-page');main.replaceChildren(settingsPage)
+ const home=surface(pad(node('h2','','Pictograma de pe ecranul principal'),node('img','settings-app-icon'),muted('Dacă iOS afișează pictograma veche, exportă mai întâi un backup complet. Deschide Laudă în Safari și folosește Partajare → Adaugă pe ecranul principal. Verifică datele în noua pictogramă înainte de a șterge vechea aplicație. iOS nu permite aplicației să înlocuiască direct pictograma deja instalată.')));home.querySelector('img').src='./lauda-home-180.png';home.querySelector('img').alt='Logo Laudă';
+ const settingsPage=stack(node('h1','','Setări'),appearance,cloud,b,collection,home,node('div','version-label','Laudă · 0.9.12'));settingsPage.classList.add('settings-page');main.replaceChildren(settingsPage)
 }
 
 const catalogUI = (function catalogUI(){

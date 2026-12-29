@@ -27,7 +27,18 @@ assert.equal(rolling.consume('ridicam glasuri pline de bucurie vesnica',{final:t
 assert.equal(rolling.consume('ridicam glasuri pline de bucurie vesnica prin furtuni puternice',{final:true,now:16000}).index,2);
 assert.equal(F.createSections(blocks).consume('luuumina blanda rasare',{final:true,now:10000}).index,0);
 assert.equal(F.createSections(blocks).consume('glasuri pline de bucurie vesnica multumesc',{final:true,now:10000}).index,1);
+// Regression: transcription reported by the user on iPad.
+const christmas=[{type:'verse',label:'Strofa 1',lines:['E crăciun acuma iar','Ca și la-nceput','Munți și văi a străbătut','Vestea: "S-a născut!"']},{type:'chorus',label:'Refren',lines:['/:Mesia, Mesia','El nădejdea vieții noastre','În lumea cea rea :/']},{type:'verse',label:'Strofa 2',lines:['N-avem daruri ca să-l dăm']}];
+const sing=F.createSections(christmas);
+assert.equal(sing.consume('E craciun acuma iar ca si la inceput',{final:true,now:10000}).index,0);
+assert.equal(sing.consume('Mesea, mesea, mesea, mesea',{final:true,now:16000}).index,1);
+assert.equal(sing.consume('El nadejdea vietii noastre',{final:true,now:20000}).index,1);
+assert.equal(sing.consume('n avem daruri ca sa l dam',{final:true,now:27000}).index,2);
+assert.equal(sing.consume('Mesea Mesea',{final:true,now:34000}).index,1);
+for(const input of ['mesea','masa masa masa','la la la la','muzica muzica muzica'])assert.equal(F.createSections(christmas).consume(input,{final:true,now:10000}).index,-1);
+assert.equal(F.createSections([christmas[1],christmas[1]]).consume('Mesea Mesea',{final:true,now:10000}).index,-1);
+assert.equal(F.createSections([...christmas,{type:'verse',lines:['Mesia ne ajută mereu']}]).consume('Mesea Mesea',{final:true,now:10000}).index,-1);
 const app=fs.readFileSync('web/app.js','utf8'),sw=fs.readFileSync('web/sw.js','utf8');
 assert.match(app,/F\.createSections\(blocks\)/);assert.match(app,/if\(r\.changed\)move\(r\.index\)/);assert.match(app,/disposeFollow\(\);status\(\)/);assert.match(app,/followView\?\.stop\(\);releaseWake/);
-assert.match(sw,/voice-worker\.js\?v=101/);assert.match(sw,/voice-capture\.js\?v=101/);
+assert.match(sw,/voice-worker\.js\?v=102/);assert.match(sw,/voice-capture\.js\?v=102/);
 console.log('PASS stanza matching, ambiguity, manual control and integration checks');

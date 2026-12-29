@@ -279,3 +279,19 @@ body.worship .worship-toolbar .follow-diagnostic-button,body.worship .worship-to
 .follow-diagnostic-details{padding:7px 9px;background:var(--soft);border-radius:8px;max-height:25dvh;overflow:auto}
 .follow-diagnostic-text{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:var(--text)}
 body.worship .lyricblock[data-follow-section].current-stanza{box-shadow:0 0 0 2px var(--accent);background:var(--soft);padding:12px 8px}
+
+/* Worship is a contained viewport, not a document with a sticky header.
+   Only the reader scrolls. No lyric can be painted in the safe area. */
+html.worship-active{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--surface);scroll-padding-top:0}
+body.worship{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;background:var(--surface);display:flex;flex-direction:column;padding:var(--safe-top) env(safe-area-inset-right,0px) var(--safe-bottom) env(safe-area-inset-left,0px)}
+body.worship::before{position:fixed;inset:0 0 auto;height:var(--safe-top);z-index:100;background:var(--surface);opacity:1;pointer-events:none}
+body.worship #notice{flex:0 0 auto}
+body.worship #shell{flex:1 1 0;display:block;width:100%;height:auto;min-height:0;max-width:none;overflow:hidden}
+body.worship #main,body.worship .split.has-detail,body.worship .split.has-detail>.detail-pane{display:flex;flex-direction:column;flex:1 1 auto;width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:0;overflow:hidden}
+body.worship .worship-sheet{display:flex;flex:1 1 0;flex-direction:column;min-height:0;width:100%;border:0;border-radius:0;overflow:hidden;background:var(--surface)}
+body.worship .worship-toolbar{position:relative;inset:auto;flex:0 0 auto;width:100%;z-index:20;padding:4px 8px;background:var(--surface);opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line);max-height:58vh;max-height:58dvh;overflow-y:auto;overscroll-behavior:contain}
+body.worship .worship-scroll{position:relative;flex:1 1 0;min-height:0;min-width:0;width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--surface);isolation:isolate;outline:none}
+body.worship .worship-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+body.worship .worship-scroll .lyricblock[data-follow-section]{scroll-margin-top:12px}
+body.worship .worship-scroll .lyricblock[hidden]{display:none!important}
+.settings-app-icon{width:88px;height:88px;border-radius:20px;outline:1px solid var(--brand-ring);box-shadow:var(--brand-shadow);object-fit:contain}
