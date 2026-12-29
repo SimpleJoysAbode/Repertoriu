@@ -118,16 +118,69 @@
   const sections=blocks.map((b,i)=>{if(b.type!=='chorus')verse++;return {index:i,label:b.label||(b.type==='chorus'?'Refren':'Strofa '+verse),text:b.lines.join('\n')}});
   const tokens=sections.map(s=>vocalWords(s.text).slice(0,2500)),frequency=new Map();
   for(const a of tokens)for(const t of new Set(a))frequency.set(t,(frequency.get(t)||0)+1);
-  let current=-1,pending=null,holdUntil=0,lastAccepted='',lastAt=0;
-  function select(i,now=Date.now()){if(!Number.isInteger(i)||i<0||i>=sections.length)return null;current=i;pending=null;holdUntil=now+2500;lastAccepted='';return i}
+  // Contextual spelling repair applies only to the matching index. The
+  // raw ASR transcript and all stored lyrics stay untouched.
+  const vocabulary=[...frequency.keys()],lookup=new Set(vocabulary),aliases=new Map();
+  function contextualWord(word){
+   if(lookup.has(word)||word.length<5)return word;
+   if(aliases.has(word))return aliases.get(word);
+   let candidate=null;
+   for(const v of vocabulary){if(!anchorWord(v)||!editOne(word,v))continue;if(candidate!==null){candidate=null;break}candidate=v}
+   const value=candidate||word;if(aliases.size<512)aliases.set(word,value);return value
+  }
+  // Songs often open a chorus with a repeated distinctive hook, such as a
+  // repeated name. Ordinary ASR may return only that word, misspelled.
+  // Never count repeated copies as independent evidence for other matches.
+  const hooks=[];
+  for(let i=0;i<tokens.length;i++){
+   if(blocks[i].type!=='chorus')continue;
+   const a=tokens[i],seen=new Set();
+   for(let j=1;j<Math.min(a.length,12);j++){const v=a[j];if(v!==a[j-1]||v.length<4||!anchorWord(v)||frequency.get(v)!==1||seen.has(v))continue;
+    // A competing near-spelling in another section makes this cue ambiguous.
+    if(vocabulary.some(w=>w!==v&&editOne(v,w)&&tokens.some((t,k)=>k!==i&&t.includes(w))))continue;
+    seen.add(v);hooks.push({index:i,word:v});
+   }
+  }
+  let current=-1,pending=null,holdUntil=0,lastAccepted='',lastAt=0,lastHook='',lastHookAt=0;
+  function hookCandidate(raw,ts){
+   const tail=ts.slice(-5),rawTail=raw.slice(-5);
+   if(tail.length<2)return null;
+   const matches=hooks.filter(h=>{
+    let n=0;for(let i=tail.length-1;i>=0&&tail[i]===h.word;i--)n++;
+    // Require two sung occurrences at the newest edge, not just an old
+    // word in the rolling buffer; repaired spelling needs the same cue.
+    return n>=2&&tail.at(-1)===h.word&&rawTail.filter(w=>w===h.word||editOne(w,h.word)).length>=2
+   });
+   return matches.length===1?matches[0]:null
+  }
+  function select(i,now=Date.now()){if(!Number.isInteger(i)||i<0||i>=sections.length)return null;current=i;pending=null;holdUntil=now+2500;lastAccepted='';lastHook='';lastHookAt=0;return i}
   function hold(now=Date.now(),ms=2800){holdUntil=Math.max(holdUntil,now+ms);pending=null}
   function consume(text,{final=false,now=Date.now()}={}){
    const unchanged=kind=>({kind,index:current,changed:false});
    if(now<holdUntil)return unchanged('held');
-   const ts=vocalWords(text).slice(-24);if(ts.length<3){pending=null;return unchanged('unmatched')}
+   const raw=vocalWords(text).slice(-24),ts=raw.map(contextualWord);if(ts.length<2){pending=null;return unchanged('unmatched')}
+   const hook=hookCandidate(raw,ts);
    const hits=[];for(let i=0;i<tokens.length;i++){const evidence=sectionEvidence(tokens[i],ts,frequency,sections.length);if(evidence)hits.push({...evidence,index:i})}
    hits.sort((a,b)=>b.score-a.score||a.trailing-b.trailing);
-   if(!hits.length){pending=null;return unchanged('unmatched')}
+   if(hook&&final&&(!hits.length||hits[0].index===hook.index||hits[0].trailing>=2)){
+    if(hook.index===current){pending=null;return unchanged('matched')}
+    // Overlapping inference windows must not jump back to a chorus just
+    // identified a moment ago after the next verse has already started.
+    if(lastHook===hook.word&&now-lastHookAt<6500)return unchanged('held');
+    current=hook.index;pending=null;lastAccepted=hook.word;lastAt=now;lastHook=hook.word;lastHookAt=now;
+    return {kind:'matched',index:current,changed:true,evidence:'repeated-hook'}
+   }
+   if(!hits.length){
+    // A unique two-word phrase with two meaningful words is useful when
+    // singing is slow; allow it only for the next section or chorus.
+    const pair=ts.slice(-2);if(final&&current>=0&&pair.every(t=>anchorWord(t)&&t.length>=4)&&pair[0]!==pair[1]&&raw.slice(-2).some((t,i)=>t===pair[i])){
+     const found=tokens.map((a,i)=>a.some((t,j)=>t===pair[0]&&a[j+1]===pair[1])?i:-1).filter(i=>i>=0);
+     if(found.length===1&&found[0]!==current&&(found[0]===current+1||blocks[found[0]].type==='chorus')){
+      current=found[0];pending=null;lastAccepted=pair.join(' ');lastAt=now;return {kind:'matched',index:current,changed:true,evidence:'short-phrase'}
+     }
+    }
+    pending=null;return unchanged('unmatched')
+   }
    let hit=hits[0],other=hits[1];
    // A newly sung phrase should outrank older words in an overlapping window.
    if(hit.index===current){const newer=hits.find(x=>x.index!==current&&x.trailing<=1&&x.end>hit.end&&x.anchors.length>=2&&x.matches>=3&&x.score>=4.1);

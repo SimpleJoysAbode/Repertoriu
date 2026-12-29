@@ -4,10 +4,10 @@
  const currentScript=document.currentScript.src,revision=new URL(currentScript).searchParams.get('v');
  const asset=name=>new URL(name+'?v='+revision,currentScript).href;
  const errorText=e=>({ 'not-allowed':'Accesul la microfon nu a fost permis.', 'service-not-allowed':'Recunoașterea vocală nu este permisă aici.', 'audio-capture':'Microfonul nu este disponibil.', 'language-not-supported':'Limba română nu este disponibilă în acest motor.', network:'Motorul browserului nu are conexiune.', NotAllowedError:'Accesul la microfon nu a fost permis.', NotFoundError:'Nu există un microfon disponibil.'}[e?.error||e?.name]||'Recunoașterea nu este disponibilă. Încearcă din nou sau folosește urmărirea manuală.');
- function supported(){return {browser:!!Recognition(),local:!!(globalThis.Worker&&globalThis.WebAssembly&&navigator.mediaDevices?.getUserMedia&&(globalThis.AudioContext||globalThis.webkitAudioContext))}}
+ function supported(){const local=!!(globalThis.Worker&&globalThis.WebAssembly&&navigator.mediaDevices?.getUserMedia&&(globalThis.AudioContext||globalThis.webkitAudioContext));return {browser:!!Recognition(),local,fast:local}}
  function create(callbacks={}){
-  let phase='idle',generation=0,worker=null,ready=false,rec=null,stream=null,ctx=null,source=null,processor=null,sink=null,restart=null,deadline=null,pcm=[],samples=0,since=0,inflight=false,failures=0,closed=false,mode=null,serial=0,modelWait=null,resolveModel=null,rejectModel=null,monitor=null,received=0,decoded=0,nonempty=0,submittedAt=0,captureKind='',lastAudio=0,lastResult=0,level=0,lastMeterAt=0;
-  const diagnostics=(stage,extra={})=>callbacks.diagnostic?.({stage,mode,capture:captureKind,received,decoded,nonempty,level,...extra});
+  let phase='idle',generation=0,worker=null,ready=false,rec=null,stream=null,ctx=null,source=null,processor=null,sink=null,restart=null,deadline=null,pcm=[],samples=0,since=0,inflight=false,failures=0,closed=false,mode=null,serial=0,modelWait=null,resolveModel=null,rejectModel=null,monitor=null,received=0,decoded=0,nonempty=0,submittedAt=0,captureKind='',lastAudio=0,lastResult=0,level=0,lastMeterAt=0,requestedModel='base',actualModel='';
+  const diagnostics=(stage,extra={})=>callbacks.diagnostic?.({stage,mode,capture:captureKind,received,decoded,nonempty,level,model:actualModel,...extra});
   const say=(p,msg='')=>{phase=p;callbacks.status?.(p,msg)};
   function cleanupAudio(){
    clearTimeout(restart);clearTimeout(deadline);clearTimeout(monitor);restart=deadline=monitor=null;generation++;serial++;
@@ -18,7 +18,7 @@
    if(ctx){const c=ctx;ctx=null;try{c.close().catch(()=>{})}catch{}}
    pcm=[];samples=since=0;inflight=false;failures=0;received=decoded=nonempty=lastAudio=lastResult=level=submittedAt=0;captureKind='';lastMeterAt=0;diagnostics('stopped');
   }
-  function destroyModel(){worker?.terminate();worker=null;ready=false;const reject=rejectModel;modelWait=resolveModel=rejectModel=null;reject?.(Error('Model cancelled'))}
+  function destroyModel(){worker?.terminate();worker=null;ready=false;actualModel='';const reject=rejectModel;modelWait=resolveModel=rejectModel=null;reject?.(Error('Model cancelled'))}
   function stop(message='Microfon oprit'){
    const loading=!!modelWait,decoding=inflight;cleanupAudio();if(loading||decoding)destroyModel();
    say(ready?'ready':'idle',message)
@@ -37,7 +37,7 @@
   w.onmessage=e=>{
    if(worker!==w||closed)return;const m=e.data||{};
    if(m.type==='progress'&&!ready)say('preparing',m.message||'Se pregătește modelul…');
-   else if(m.type==='ready'&&!ready){clearTimeout(deadline);ready=true;const resolve=resolveModel;modelWait=resolveModel=rejectModel=null;resolve?.()}
+   else if(m.type==='ready'&&!ready){clearTimeout(deadline);ready=true;actualModel=m.model==='tiny'?'tiny':m.model==='base'?'base':requestedModel;const resolve=resolveModel;modelWait=resolveModel=rejectModel=null;resolve?.()}
    else if(m.type==='result'&&m.serial===serial){
     clearTimeout(deadline);inflight=false;
     if(phase==='listening'){
@@ -49,7 +49,7 @@
    }
    else if(m.type==='error')fail(m.message||'Modelul local nu a putut procesa audio.')
   };
-  try{w.postMessage({type:'load'})}catch(e){fail('Modelul local nu a putut fi pornit.')}
+  try{w.postMessage({type:'load',profile:requestedModel})}catch(e){fail('Modelul local nu a putut fi pornit.')}
   return waiting
  }
  function append(chunk){
@@ -66,14 +66,18 @@
    // Avoid decoding silence; musical accompaniment is still handled by the
    // lyric matcher's confidence gate rather than inventing a lyric.
    let energy=0;for(let i=Math.max(0,audio.length-48000);i<audio.length;i++)energy+=audio[i]*audio[i];
-   since=0;if(Math.sqrt(energy/Math.min(48000,audio.length))<.0015){diagnostics('quiet');return;}
+   since=0;const rms=Math.sqrt(energy/Math.min(48000,audio.length));if(rms<.0015){diagnostics('quiet');return;}
+   // Normalize quiet but real singing before inference, without changing
+   // the capture meter or amplifying silent windows. No playback.
+   const gain=Math.min(6,Math.max(1,.055/Math.max(rms,.0015)));if(gain>1){let mean=0;for(const x of audio)mean+=x;mean/=audio.length;for(let i=0;i<audio.length;i++)audio[i]=Math.max(-.95,Math.min(.95,(audio[i]-mean)*gain))}
    inflight=true;submittedAt=Date.now();const id=++serial;diagnostics('decoding');
    deadline=setTimeout(()=>{if(inflight&&serial===id)fail('Modelul procesează prea lent pe acest dispozitiv. Poți folosi motorul browserului sau urmărirea manuală.')},45000);
    try{worker.postMessage({type:'audio',serial:id,audio},[audio.buffer])}catch{fail('Sunetul nu a putut fi transmis modelului vocal.')}
   }
-  async function startLocal(){
+  async function startLocal(profile='base'){
    if(closed||['preparing','starting','listening'].includes(phase))return;
    if(!supported().local){say('error','Modelul local nu este disponibil pe acest dispozitiv.');return}
+   profile=profile==='tiny'?'tiny':'base';if(worker&&requestedModel!==profile)destroyModel();requestedModel=profile;
    mode='local';const run=++generation;say('starting','Se solicită accesul la microfon…');
    try{
     const AC=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -95,7 +99,7 @@
       p.port.onmessage=e=>{if(run===generation)append(e.data)};p.onprocessorerror=()=>{if(run===generation&&phase==='listening'){try{legacy();diagnostics('capture-fallback')}catch{fail('Captarea audio nu funcționează. Încearcă motorul browserului.')}}};connect(p,'worklet')
      }catch{if(run!==generation||closed)return;legacy()}
     }else legacy();
-    say('listening','Model pregătit · se verifică semnalul');
+    say('listening',actualModel==='base'?'Model precis · ascultă':requestedModel==='base'?'Model rapid (alternativă) · ascultă':'Model rapid · ascultă');
     diagnostics('waiting-audio');
     // The context may be suspended by iOS while the model is loading.
     if(c.state&&c.state!=='running')Promise.resolve(c.resume()).catch(()=>{});
