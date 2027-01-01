@@ -1,1 +1,0 @@
-const fs=require('node:fs');const path=require('node:path');const file=path.join(__dirname,'..','dist','catalog','manifest.json');const m=JSON.parse(fs.readFileSync(file,'utf8'));delete m.packed;m.state='awaiting-source';m.count=0;m.index=null;m.shards=[];fs.writeFileSync(file,JSON.stringify(m));
